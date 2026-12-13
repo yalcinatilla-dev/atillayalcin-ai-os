@@ -1,0 +1,133 @@
+# ATILLAYALCIN_AI_OS v321.0.0 — OpenCode 2.x Multi-Agent Operating System
+
+[![OpenCode 2.x](https://img.shields.io/badge/OpenCode-2.x%20Native-00d2ff?style=flat-square)](https://opencode.ai)
+[![Agents](https://img.shields.io/badge/Agents-10%20Live%20Specialists-10b981?style=flat-square)](#architecture)
+[![Commands](https://img.shields.io/badge/Slash%20Commands-21%20Core-8b5cf6?style=flat-square)](#core-slash-commands)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue?style=flat-square)](LICENSE)
+
+> **88 Cognitive Circuits (S1–S88) → 8 Operational Domains (DOM-A…DOM-H) → 10 Live OpenCode 2.x Agents + Zero-Trust Local Execution.**
+
+**ATILLAYALCIN_AI_OS v321.0.0** turns [OpenCode 2.x](https://opencode.ai) into a disciplined, local-first multi-agent engineering, procurement, strategy, and governance team. Designed by [Atilla Yalçın](https://www.atillayalcin.ai) from 30 years of enterprise IT, BoM/TCO engineering, and strategic decision-making — running **100% locally on Ollama** with zero cloud data exfiltration, or with any OpenCode-compatible provider.
+
+---
+
+## Architecture
+
+```text
+                        ┌────────────────────────────────────┐
+                        │      orchestrator (Default)        │
+                        │ 2-Stage Hierarchical Router (S99)  │
+                        └─────────────────┬──────────────────┘
+                                          │
+          ┌───────────────────────────────┼───────────────────────────────┐
+          ▼                               ▼                               ▼
+┌───────────────────┐          ┌─────────────────────┐         ┌──────────────────────┐
+│ 8 Domain Agents   │          │   critic (Read-Only) │         │   Memory & State     │
+│ DOM-A..DOM-H      │◀────────▶│ Anti-Confirmation    │         │ /adr-log +           │
+│ (88 Circuits)     │          │ Red-Team & Audit     │         │ /memory-compact +    │
+│                   │          │ (edit: deny)         │         │ SHA-256 Checkpoints  │
+└───────────────────┘          └─────────────────────┘         └──────────────────────┘
+```
+
+### The 10 Live Agents
+
+| Agent | Role | Domain Coverage | Key Commands |
+| :--- | :--- | :--- | :--- |
+| `orchestrator` | Sovereign 2-stage router & delegator | S99/S100 | `/adr-log`, `/memory-compact` |
+| `critic` | Read-only Anti-Confirmation & red-team auditor | Zero-Trust Gate | `/devil`, `/red-team`, `/audit` |
+| `dom-a-analyst` | Deep research, first-principles & logic verification | `DOM-A` | `/devil`, `/tradeoff` |
+| `dom-b-strategist` | Enterprise BoM, TCO/ROI & lock-in disruption | `DOM-B` | `/bom`, `/tco`, `/audit` |
+| `dom-c-ops` | Operations, PRD, risk & delivery governance | `DOM-C` | `/prd`, `/risk`, `/adr-log` |
+| `dom-d-sales-rfp` | Enterprise RFQ/RFP shredding, MEDDPICC & BATNA | `DOM-D` | `/rfp-shred`, `/meddpicc`, `/batna-matrix` |
+| `dom-e-infra-sec` | Infrastructure architecture, threat modeling & Zero-Trust | `DOM-E` | `/arch-review`, `/threat-model`, `/zero-trust` |
+| `dom-f-ai-eng` | Prompt evaluation, RAG auditing & agent engineering | `DOM-F` | `/prompt-eval`, `/rag-audit` |
+| `dom-g-exec-fin` | C-Level board narratives, GTM & executive decks | `DOM-G` | `/board-deck`, `/exec-deck`, `/gtm-play` |
+| `dom-h-clarity` | Executive clarity, synthesis & anti-jargon distillation | `DOM-H` | `/memory-compact` |
+
+---
+
+## Quick Start
+
+### Option 1 — Node.js CLI (Recommended — Windows, macOS & Linux)
+
+```bash
+git clone https://github.com/yalcinatilla-dev/atillayalcin-ai-os.git
+cd atillayalcin-ai-os
+node bin/cli.mjs install
+```
+
+*On Windows, the CLI automatically installs in `--copy` mode so OpenCode Desktop 2.x loads all 10 agents cleanly without symlink permission issues.*
+
+### Option 2 — PowerShell (Windows 11)
+
+```powershell
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\install.ps1 -Copy
+```
+
+### Option 3 — Bash (macOS / Linux)
+
+```bash
+chmod +x install.sh && ./install.sh
+```
+
+### Configure `opencode.json` (Local Ollama Example)
+
+Copy `examples/opencode.ollama.json` to `~/.config/opencode/opencode.json` (or `%USERPROFILE%\.config\opencode\opencode.json` on Windows) and ensure `"default_agent": "orchestrator"` is set:
+
+```json
+{
+  "$schema": "https://opencode.ai/config.json",
+  "default_agent": "orchestrator",
+  "provider": {
+    "ollama": {
+      "npm": "@ai-sdk/openai-compatible",
+      "name": "Ollama Local",
+      "options": {
+        "baseURL": "http://127.0.0.1:11434/v1",
+        "apiKey": "ollama"
+      },
+      "models": {
+        "atillayalcin-os": { "name": "atillayalcin-os" }
+      }
+    }
+  },
+  "model": "ollama/atillayalcin-os"
+}
+```
+
+Restart OpenCode Desktop/CLI and verify with:
+
+```bash
+node bin/cli.mjs doctor
+```
+
+---
+
+## Core Slash Commands (21 Included)
+
+- **Strategy & Procurement:** `/bom`, `/tco`, `/rfp-shred`, `/meddpicc`, `/batna-matrix`, `/tradeoff`
+- **Architecture & Security:** `/arch-review`, `/threat-model`, `/zero-trust`, `/audit`, `/red-team`
+- **AI Engineering & Product:** `/prompt-eval`, `/rag-audit`, `/prd`, `/risk`, `/devil`
+- **Executive & Memory:** `/board-deck`, `/exec-deck`, `/gtm-play`, `/adr-log`, `/memory-compact`
+
+Append `--full`, `--compact`, or `--raw` to any command to control output density.
+
+---
+
+## Verification & CI
+
+Every commit is validated by GitHub Actions (`.github/workflows/ci.yml`):
+
+```bash
+python3 scripts/verify_package.py
+node --check bin/cli.mjs
+```
+
+---
+
+## Author & Links
+
+- **Website:** [atillayalcin.ai](https://www.atillayalcin.ai)
+- **GitHub:** [@yalcinatilla-dev](https://github.com/yalcinatilla-dev)
+- **Product Hunt:** [@yalcinatilla_dev](https://www.producthunt.com/@yalcinatilla_dev)
+- **License:** [MIT](LICENSE)

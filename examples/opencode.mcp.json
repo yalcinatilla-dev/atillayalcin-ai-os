@@ -1,0 +1,54 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  "default_agent": "orchestrator",
+  "provider": {
+    "ollama": {
+      "npm": "@ai-sdk/openai-compatible",
+      "name": "Ollama Local",
+      "options": {
+        "baseURL": "http://127.0.0.1:11434/v1",
+        "apiKey": "ollama"
+      },
+      "models": {
+        "atillayalcin-os": {
+          "name": "atillayalcin-os"
+        },
+        "qwen2.5:14b": {
+          "name": "qwen2.5:14b (Critic)"
+        }
+      }
+    }
+  },
+  "model": "ollama/atillayalcin-os",
+  "mcp": {
+    "filesystem": {
+      "type": "local",
+      "command": [
+        "npx",
+        "-y",
+        "@modelcontextprotocol/server-filesystem",
+        "./workspace"
+      ],
+      "enabled": true
+    },
+    "git": {
+      "type": "local",
+      "command": [
+        "uvx",
+        "mcp-server-git",
+        "--repository",
+        "."
+      ],
+      "enabled": true
+    },
+    "excel-pdf-reader": {
+      "type": "local",
+      "command": [
+        "npx",
+        "-y",
+        "@negokaz/excel-mcp-server"
+      ],
+      "enabled": false
+    }
+  }
+}

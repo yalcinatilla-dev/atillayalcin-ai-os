@@ -1,0 +1,60 @@
+{
+  "name": "atillayalcin-ai-os",
+  "version": "321.0.0",
+  "description": "ATILLAYALCIN_AI_OS v321.0.0 \u2014 Local-First Multi-Agent Operating System for OpenCode 2.x (10 Agents, 8 Domains, 88 Cognitive Circuits, Zero-Trust Governance)",
+  "type": "module",
+  "bin": {
+    "atillayalcin-ai-os": "./bin/cli.mjs"
+  },
+  "files": [
+    "CHANGELOG.md",
+    "LICENSE",
+    "README.md",
+    "SECURITY.md",
+    "THIRD_PARTY_NOTICES.md",
+    "agents/",
+    "bin/",
+    "commands/",
+    "docs/",
+    "examples/",
+    "install.ps1",
+    "install.sh",
+    "scripts/",
+    "skills/",
+    "team.yaml",
+    "team/"
+  ],
+  "scripts": {
+    "test": "node --test tests/*.test.mjs",
+    "verify": "python3 scripts/verify_package.py",
+    "docs:gen": "python3 scripts/generate_docs.py",
+    "docs:check": "python3 scripts/generate_docs.py --check",
+    "memory:compact": "python3 scripts/memory_compact.py",
+    "install:local": "node bin/cli.mjs install",
+    "check": "node bin/cli.mjs check"
+  },
+  "keywords": [
+    "opencode",
+    "multi-agent",
+    "ai-os",
+    "ollama",
+    "local-llm",
+    "zero-trust",
+    "enterprise-ai",
+    "agentic-workflow"
+  ],
+  "author": "Atilla Yalcin <contact@atillayalcin.ai> (https://www.atillayalcin.ai)",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/yalcinatilla-dev/atillayalcin-ai-os.git"
+  },
+  "homepage": "https://www.atillayalcin.ai/#aios-v321-engine",
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "publishConfig": {
+    "access": "public",
+    "provenance": true
+  }
+}

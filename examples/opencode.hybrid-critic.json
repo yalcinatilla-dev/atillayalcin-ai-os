@@ -1,0 +1,23 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  "default_agent": "orchestrator",
+  "provider": {
+    "ollama": {
+      "npm": "@ai-sdk/openai-compatible",
+      "name": "Ollama Local",
+      "options": {
+        "baseURL": "http://127.0.0.1:11434/v1",
+        "apiKey": "ollama"
+      },
+      "models": {
+        "atillayalcin-os": {
+          "name": "atillayalcin-os (Primary Local)"
+        },
+        "qwen2.5:14b": {
+          "name": "qwen2.5:14b (Independent Local Critic)"
+        }
+      }
+    }
+  },
+  "model": "ollama/atillayalcin-os"
+}

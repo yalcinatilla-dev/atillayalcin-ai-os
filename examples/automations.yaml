@@ -1,0 +1,20 @@
+# Ready-to-use Read-Only OpenCode 2.x Automations for ATILLAYALCIN_AI_OS v321.0.0
+# Paste these trigger/prompt pairs into OpenCode Desktop -> Automations
+
+automations:
+  - name: daily-adr-risk-audit
+    schedule: "0 9 * * 1-5"
+    agent: critic
+    read_only: true
+    prompt: |
+      Read .team/decisions/ and .team/memory/COMPACT_INDEX.md.
+      Flag any open architectural decisions without a fallback plan, unmitigated high-severity risks, or stale checkpoints older than 7 days.
+      Output a concise 5-line executive digest.
+
+  - name: weekly-memory-hygiene
+    schedule: "0 18 * * 5"
+    agent: orchestrator
+    read_only: true
+    prompt: |
+      Inspect .team/memory/ and .team/decisions/.
+      If either folder exceeds 10 markdown files, recommend running `python3 scripts/memory_compact.py` and summarize the top 3 decisions of the week in [ADR-LOG] format.

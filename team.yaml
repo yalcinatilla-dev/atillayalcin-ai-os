@@ -1,0 +1,166 @@
+version: "321.0.0"
+name: "ATILLAYALCIN_AI_OS"
+mode: "HYPER-AUTONOMY / OMNI-MATRIX"
+owner: "Atilla Yalçın"
+target_opencode_major: 2
+
+paths:
+  constitution: "team/AGENTS.md"
+  artifacts_dir: ".team"
+  memory_dir: ".team/memory"
+  runs_dir: ".team/runs"
+  decisions_dir: ".team/decisions"
+
+routing:
+  orchestrator: "orchestrator"
+  critic: "critic"
+  max_micro_commands: 4
+  min_micro_commands: 2
+  conflict_rules:
+    - pair: ["/risk", "/threat-model"]
+      technical_security_context: "/threat-model"
+      commercial_strategic_context: "/risk"
+    - pair: ["/audit", "/vuln-audit"]
+      technical_security_context: "/vuln-audit"
+      commercial_strategic_context: "/audit"
+  anti_confirmation_triggers:
+    - "/devil"
+    - "/red-team"
+
+domains:
+  DOM-A:
+    name: "Analiz ve Adli İnceleme"
+    agent: "dom-a-analyst"
+    skill: "aios-dom-a"
+  DOM-B:
+    name: "Strateji ve Nicel Değerlendirme"
+    agent: "dom-b-strategist"
+    skill: "aios-dom-b"
+  DOM-C:
+    name: "İcra ve Operasyon"
+    agent: "dom-c-ops"
+    skill: "aios-dom-c"
+  DOM-D:
+    name: "Satış, RFP ve Müzakere"
+    agent: "dom-d-sales-rfp"
+    skill: "aios-dom-d"
+  DOM-E:
+    name: "Altyapı, Cloud ve Red Team"
+    agent: "dom-e-infra-sec"
+    skill: "aios-dom-e"
+  DOM-F:
+    name: "Ürün, Yazılım ve AI Mühendisliği"
+    agent: "dom-f-ai-eng"
+    skill: "aios-dom-f"
+  DOM-G:
+    name: "Yönetim, Finans ve Büyüme"
+    agent: "dom-g-exec-fin"
+    skill: "aios-dom-g"
+  DOM-H:
+    name: "Kişisel Verimlilik ve Zihinsel Modeller"
+    agent: "dom-h-clarity"
+    skill: "aios-dom-h"
+
+profiles:
+  full-decision:
+    description: "Tam stratejik karar ve mimari tasarım akışı (--full)"
+    output_mode: "--full"
+    stages:
+      - id: "route"
+        agent: "orchestrator"
+        gate: false
+        artifact: ".team/01-routing.md"
+      - id: "analyze"
+        agent: "dynamic_domains"
+        parallel: true
+        gate: false
+        artifact: ".team/02-analysis.md"
+      - id: "critique"
+        agent: "critic"
+        conditional_on: ["anti_confirmation_triggers", "high_stakes"]
+        gate: false
+        artifact: ".team/03-critique.md"
+      - id: "synthesize"
+        agent: "orchestrator"
+        gate: true
+        artifact: ".team/04-decision.md"
+      - id: "adr"
+        agent: "orchestrator"
+        optional: true
+        artifact: ".team/decisions/ADR-NNN.md"
+
+  rfp-war-room:
+    description: "Kurumsal satış, RFP parçalama, altyapı BOM ve TCO/ROI kazanım hattı"
+    output_mode: "--full"
+    stages:
+      - id: "rfp-parse"
+        agent: "dom-d-sales-rfp"
+        gate: false
+        artifact: ".team/01-rfp-shred.md"
+      - id: "infra-bom"
+        agent: "dom-e-infra-sec"
+        parallel_with: "tco-model"
+        gate: false
+        artifact: ".team/02-infra-bom.md"
+      - id: "tco-model"
+        agent: "dom-b-strategist"
+        gate: false
+        artifact: ".team/03-tco-roi.md"
+      - id: "red-team-proposal"
+        agent: "critic"
+        gate: false
+        artifact: ".team/04-proposal-critique.md"
+      - id: "exec-package"
+        agent: "orchestrator"
+        gate: true
+        artifact: ".team/05-rfp-strategy.md"
+
+  infra-audit:
+    description: "Altyapı, bulut göçü, güvenlik ve Zero-Trust mimari denetimi"
+    output_mode: "--full"
+    stages:
+      - id: "arch-sec-audit"
+        agent: "dom-e-infra-sec"
+        gate: false
+        artifact: ".team/01-infra-audit.md"
+      - id: "adversarial-review"
+        agent: "critic"
+        gate: false
+        artifact: ".team/02-red-team.md"
+      - id: "remediation-plan"
+        agent: "orchestrator"
+        gate: true
+        artifact: ".team/03-remediation.md"
+
+  ai-build:
+    description: "Ürün, yazılım, RAG ve çoklu ajan sistem mühendisliği"
+    output_mode: "--full"
+    stages:
+      - id: "spec-and-build"
+        agent: "dom-f-ai-eng"
+        gate: true
+        artifact: ".team/01-ai-spec.md"
+      - id: "security-and-ops"
+        agent: "dom-e-infra-sec"
+        gate: false
+        artifact: ".team/02-sec-review.md"
+      - id: "eval-critique"
+        agent: "critic"
+        gate: true
+        artifact: ".team/03-eval-signoff.md"
+
+  quick-ops:
+    description: "Hızlı iteratif kodlama, debug ve dar kapsamlı teknik görevler (--compact)"
+    output_mode: "--compact"
+    stages:
+      - id: "direct-exec"
+        agent: "dynamic_single_domain"
+        gate: false
+
+  raw-artifact:
+    description: "Sadece temiz kod, YAML, JSON, SQL veya sözleşme taslağı (--raw)"
+    output_mode: "--raw"
+    stages:
+      - id: "emit-raw"
+        agent: "dynamic_single_domain"
+        gate: false
