@@ -1,4 +1,5 @@
 export default {
+  base: '/atillayalcin-ai-os/',
   title: 'ATILLAYALCIN_AI_OS v321.0.0',
   description: 'Local-First Multi-Agent Operating System for OpenCode 2.x',
   themeConfig: {
