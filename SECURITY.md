@@ -2,7 +2,7 @@
 
 ## Local-First & Zero-Exfiltration Design
 
-**ATILLAYALCIN_AI_OS v321.0.0** is designed to run with local LLMs (such as **Ollama**) via OpenCode 2.x so sensitive enterprise specifications, BoMs, contracts, and architectural logs never leave your workstation or private network.
+**ATILLAYALCIN_AI_OS v322.0.0** is designed to run with local LLMs (such as **Ollama**) via OpenCode 2.x so sensitive enterprise specifications, BoMs, contracts, and architectural logs never leave your workstation or private network.
 
 - The `critic` agent operates in **read-only mode** (`edit: deny`, `shell: ask`) to enforce independent Anti-Confirmation review without modifying files.
 - High-impact state transitions require explicit **SHA-256 checkpoint approval gates** via `skills/aios-memory-adr/run_state.py`.

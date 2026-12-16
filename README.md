@@ -103,7 +103,7 @@ node bin/cli.mjs doctor
 
 ---
 
-## Core Slash Commands (21 Included)
+## Core Slash Commands (22 Included)
 
 - **Strategy & Procurement:** `/bom`, `/tco`, `/rfp-shred`, `/meddpicc`, `/batna-matrix`, `/tradeoff`
 - **Architecture & Security:** `/arch-review`, `/threat-model`, `/zero-trust`, `/audit`, `/red-team`
