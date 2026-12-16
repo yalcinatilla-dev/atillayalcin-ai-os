@@ -7,7 +7,7 @@ import { fileURLToPath } from 'node:url';
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const PKG_ROOT = path.resolve(__dirname, '..');
-const VERSION = '323.0.0';
+const VERSION = '323.0.1';
 
 const args = process.argv.slice(2);
 const cmd = args[0] || 'help';

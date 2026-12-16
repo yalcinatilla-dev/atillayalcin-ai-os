@@ -1,7 +1,7 @@
 {
   "name": "atillayalcin-ai-os",
-  "version": "323.0.0",
-  "description": "ATILLAYALCIN_AI_OS v323.0.0 — Local-First Multi-Agent Operating System for OpenCode 2.x (10 Agents, 8 Domains, 22 Commands, Adaptive Dispatch, init-ollama, Cross-Model Critic, PreToolUse PII Hook, Field Replay Benchmarks)",
+  "version": "323.0.1",
+  "description": "ATILLAYALCIN_AI_OS v323.0.1 — Local-First Multi-Agent Operating System for OpenCode 2.x (10 Agents, 8 Domains, 22 Commands, Adaptive Dispatch, init-ollama, Cross-Model Critic, PreToolUse PII Hook, Field Replay Benchmarks)",
   "type": "module",
   "bin": {
     "atillayalcin-ai-os": "bin/cli.mjs"

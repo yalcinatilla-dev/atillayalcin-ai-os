@@ -2,6 +2,13 @@
 
 All notable changes to **ATILLAYALCIN_AI_OS** are documented in this file.
 
+## [323.0.1] - 2026-12-16
+
+### Fixed
+- **Hard Language Lock (`LANGUAGE_LOCK`):** Locked `<SYSTEM_KERNEL>`, `commands/full-audit.md`, and `agents/orchestrator.md` delegation prompts to respond 100% in the user's input language (eliminating English drift on Turkish enterprise prompts).
+- **Zero-Simulation Critic Lock (`[CRITIC_UNAVAILABLE]`):** Explicitly enforced exact `subagent` IDs (`dom-b-strategist`, `dom-e-infra-sec`, `critic`) and forbade simulating/self-grading Critic passes or fabricating Trust Scores/approvals when `critic` is unreachable.
+- **Advisory Zero-File Lock & Topic-Scoped `INHERITED_WISDOM`:** Blocked unrequested `.zip`/scratch file creation on advisory RFP/TCO/negotiation audits and required strict topic filtering on `.team/runs/` and ADRs to eliminate cross-topic context bleed.
+
 ## [323.0.0] - 2026-12-16
 
 ### Added

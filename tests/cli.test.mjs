@@ -9,9 +9,9 @@ import { fileURLToPath } from 'node:url';
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const CLI = path.resolve(__dirname, '..', 'bin', 'cli.mjs');
 
-test('CLI version prints v323.0.0', () => {
+test('CLI version prints v323.0.1', () => {
   const out = execFileSync(process.execPath, [CLI, 'version'], { encoding: 'utf8' });
-  assert.match(out, /323\.0\.0/);
+  assert.match(out, /323\.0\.1/);
 });
 
 test('CLI install (--copy), check, doctor (--offline), and uninstall lifecycle', () => {
@@ -29,7 +29,7 @@ test('CLI install (--copy), check, doctor (--offline), and uninstall lifecycle',
     assert.match(checkOut, /Verified all 44 managed items/);
 
     const doctorOut = execFileSync(process.execPath, [CLI, 'doctor', '--offline', '--target', tmpDir], { encoding: 'utf8' });
-    assert.match(doctorOut, /ATILLAYALCIN_AI_OS v323\.0\.0 Diagnostics/);
+    assert.match(doctorOut, /ATILLAYALCIN_AI_OS v323\.0\.1 Diagnostics/);
     assert.match(doctorOut, /Critic Pin/);
     assert.match(doctorOut, /Ollama\s+: skipped \(--offline\)/);
 

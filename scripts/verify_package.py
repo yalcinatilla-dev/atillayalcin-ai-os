@@ -33,6 +33,8 @@ def check_agents():
                 fail("orchestrator.md missing IntentGate or INHERITED_WISDOM delegation template")
             if "--serial" not in content:
                 fail("orchestrator.md missing Adaptive Dispatch (--serial/--parallel) rule")
+            if "[CRITIC_UNAVAILABLE]" not in content:
+                fail("orchestrator.md missing Zero-Simulation [CRITIC_UNAVAILABLE] guard")
     print(f"[OK] Verified {len(files)} agents (OpenCode 2.x V2 permissions + IntentGate + Adaptive Dispatch + Fallback).")
 
 def check_skills():
@@ -133,4 +135,4 @@ if __name__ == "__main__":
     check_core_files()
     check_run_state()
     check_pii_guardrails()
-    print("[PASS] ATILLAYALCIN_AI_OS v323.0.0 package verification succeeded.")
+    print("[PASS] ATILLAYALCIN_AI_OS v323.0.1 package verification succeeded.")

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""ATILLAYALCIN_AI_OS v323.0.0 — Automatic PreToolUse PII Guardrail Hook.
+"""ATILLAYALCIN_AI_OS v323.0.1 — Automatic PreToolUse PII Guardrail Hook.
 
 Reads a PreToolUse JSON payload from stdin (OpenCode / Claude Code / MCP format),
 scans outbound tool arguments for sensitive PII (TR IBAN, Credit Cards, checksum-
