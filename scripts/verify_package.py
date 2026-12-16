@@ -22,11 +22,17 @@ def check_agents():
             fail(f"Agent {f} missing YAML frontmatter")
         if "action: read" not in content or "effect: allow" not in content:
             fail(f"Agent {f} missing OpenCode 2.x V2 permissions schema")
-        if f == "critic.md" and "effect: deny" not in content:
-            fail("critic.md must deny edit permissions (read-only Anti-Confirmation)")
-        if f == "orchestrator.md" and "action: subagent" not in content:
-            fail("orchestrator.md must allow subagent delegation")
-    print(f"[OK] Verified {len(files)} agents (OpenCode 2.x V2 permissions schema).")
+        if f == "critic.md":
+            if "effect: deny" not in content:
+                fail("critic.md must deny edit permissions (read-only Anti-Confirmation)")
+            if "Fallback Model Protocol" not in content:
+                fail("critic.md missing Fallback Model Protocol")
+        if f == "orchestrator.md":
+            if "action: subagent" not in content:
+                fail("orchestrator.md must allow subagent delegation")
+            if "IntentGate" not in content or "INHERITED_WISDOM" not in content:
+                fail("orchestrator.md missing IntentGate or INHERITED_WISDOM delegation template")
+    print(f"[OK] Verified {len(files)} agents (OpenCode 2.x V2 permissions schema + IntentGate + Fallback).")
 
 def check_skills():
     skills_dir = os.path.join(ROOT, "skills")
@@ -42,13 +48,15 @@ def check_skills():
 def check_commands():
     cmd_dir = os.path.join(ROOT, "commands")
     files = sorted(f for f in os.listdir(cmd_dir) if f.endswith(".md"))
-    if len(files) != 21:
-        fail(f"Expected 21 commands, found {len(files)}")
+    if len(files) != 22:
+        fail(f"Expected 22 commands, found {len(files)}")
+    if "full-audit.md" not in files:
+        fail("Missing required macro command: commands/full-audit.md")
     for f in files:
         content = open(os.path.join(cmd_dir, f), encoding="utf-8").read()
         if not content.startswith("---\n") or "description:" not in content:
             fail(f"Command {f} missing frontmatter description")
-    print(f"[OK] Verified {len(files)} slash commands.")
+    print(f"[OK] Verified {len(files)} slash commands (including /full-audit).")
 
 def check_core_files():
     required = [
@@ -66,6 +74,7 @@ def check_core_files():
         "THIRD_PARTY_NOTICES.md",
         "scripts/generate_docs.py",
         "scripts/memory_compact.py",
+        "scripts/pii_guardrail.py",
         "tests/cli.test.mjs",
         "examples/opencode.mcp.json",
         "examples/automations.yaml",
@@ -82,7 +91,6 @@ def check_core_files():
     for rel in required:
         if not os.path.isfile(os.path.join(ROOT, rel)):
             fail(f"Missing required file: {rel}")
-    # Validate JSON files
     for jf in ["package.json", "examples/opencode.ollama.json", "examples/opencode.hybrid-critic.json", "examples/opencode.mcp.json"]:
         json.load(open(os.path.join(ROOT, jf), encoding="utf-8"))
     print(f"[OK] Verified {len(required)} core repo files & JSON manifests.")
@@ -94,10 +102,19 @@ def check_run_state():
         fail(f"run_state.py syntax error: {res.stderr}")
     print("[OK] Verified run_state.py syntax.")
 
+
+def check_pii_guardrail():
+    script = os.path.join(ROOT, "scripts/pii_guardrail.py")
+    res = subprocess.run([sys.executable, script, "--self-test"], capture_output=True, text=True)
+    if res.returncode != 0:
+        fail(f"pii_guardrail.py self-test failed: {res.stderr}")
+    print(res.stdout.strip())
+
 if __name__ == "__main__":
     check_agents()
     check_skills()
     check_commands()
     check_core_files()
     check_run_state()
-    print("[PASS] ATILLAYALCIN_AI_OS v321.0.0 package verification succeeded.")
+    check_pii_guardrail()
+    print("[PASS] ATILLAYALCIN_AI_OS v322.0.0 package verification succeeded.")

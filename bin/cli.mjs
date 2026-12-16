@@ -7,7 +7,7 @@ import { fileURLToPath } from 'node:url';
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const PKG_ROOT = path.resolve(__dirname, '..');
-const VERSION = '321.0.0';
+const VERSION = '322.0.0';
 
 const args = process.argv.slice(2);
 const cmd = args[0] || 'help';
@@ -20,6 +20,7 @@ function getFlagValue(name) {
 const customTarget = getFlagValue('--target');
 const forceSymlink = args.includes('--symlink');
 const forceCopy = args.includes('--copy');
+const offlineMode = args.includes('--offline');
 const useCopy = forceCopy || (!forceSymlink && process.platform === 'win32');
 
 const TARGET_DIR = customTarget
@@ -89,7 +90,7 @@ function install() {
   console.log(`Recommended snippet for ${path.join(TARGET_DIR, 'opencode.json')} (not modified automatically):`);
   console.log('  { "default_agent": "orchestrator" }');
   console.log('');
-  console.log('Restart OpenCode Desktop / CLI to load all 10 agents and 21 slash commands.');
+  console.log('Restart OpenCode Desktop / CLI to load all 10 agents and 22 slash commands (including /full-audit).');
 }
 
 function check() {
@@ -122,41 +123,94 @@ function uninstall() {
   console.log(`[OK] Removed ${removed} ATILLAYALCIN_AI_OS items from ${TARGET_DIR} (opencode.json untouched).`);
 }
 
-function doctor() {
+async function checkOllama() {
+  if (offlineMode) {
+    console.log('  Ollama        : skipped (--offline)');
+    return;
+  }
+  const host = (process.env.OLLAMA_HOST || 'http://127.0.0.1:11434').replace(/\/+$/, '');
+  try {
+    const res = await fetch(`${host}/api/tags`, { signal: AbortSignal.timeout(1500) });
+    if (!res.ok) {
+      console.log(`  Ollama        : [WARN] HTTP ${res.status} at ${host}`);
+      return;
+    }
+    const data = await res.json();
+    const names = Array.isArray(data.models) ? data.models.map((m) => m.name || '') : [];
+    const hasPrimary = names.some((n) => n.startsWith('qwen3.5:9b'));
+    const hasCritic = names.some((n) => n.startsWith('gemma4:12b'));
+    console.log(`  Ollama        : [OK] reachable at ${host} (${names.length} local model(s))`);
+    console.log(`  Model qwen3.5 : ${hasPrimary ? '[OK] qwen3.5:9b ready' : '[WARN] not pulled (run: ollama pull qwen3.5:9b)'}`);
+    console.log(`  Model gemma4  : ${hasCritic ? '[OK] gemma4:12b ready' : '[WARN] not pulled (run: ollama pull gemma4:12b)'}`);
+  } catch {
+    console.log(`  Ollama        : [WARN] unreachable at ${host} (start Ollama for local Zero-Trust execution)`);
+  }
+}
+
+function checkCriticPin() {
+  const criticPath = path.join(TARGET_DIR, 'agents', 'critic.md');
+  if (!fs.existsSync(criticPath)) {
+    console.log('  Critic Pin    : [WARN] agents/critic.md not installed yet');
+    return;
+  }
+  const raw = fs.readFileSync(criticPath, 'utf8');
+  const match = raw.match(/^model:\s*(.+)$/m);
+  if (match) {
+    console.log(`  Critic Pin    : [OK] pinned to ${match[1].trim()}`);
+  } else {
+    console.log('  Critic Pin    : [INFO] using default model (uncomment `model: ollama/gemma4:12b` in agents/critic.md for Cross-Model audit)');
+  }
+}
+
+async function doctor() {
   console.log(`ATILLAYALCIN_AI_OS v${VERSION} Diagnostics`);
-  console.log(`  Platform   : ${process.platform} (${os.arch()})`);
-  console.log(`  Node.js    : ${process.version}`);
-  console.log(`  Target Dir : ${TARGET_DIR}`);
+  console.log(`  Platform      : ${process.platform} (${os.arch()})`);
+  console.log(`  Node.js       : ${process.version}`);
+  console.log(`  Target Dir    : ${TARGET_DIR}`);
+
   const cfg = path.join(TARGET_DIR, 'opencode.json');
   if (fs.existsSync(cfg)) {
-    try {
-      const parsed = JSON.parse(fs.readFileSync(cfg, 'utf8'));
-      console.log(`  opencode.json : found (default_agent=${parsed.default_agent || 'not set'}, model=${parsed.model || 'not set'})`);
-    } catch {
-      console.log('  opencode.json : found (WARNING: invalid JSON)');
+    const buf = fs.readFileSync(cfg);
+    const hasBom = buf.length >= 3 && buf[0] === 0xef && buf[1] === 0xbb && buf[2] === 0xbf;
+    if (hasBom) {
+      console.log('  opencode.json : [WARN] UTF-8 BOM detected (re-save as UTF-8 without BOM)');
+    } else {
+      try {
+        const parsed = JSON.parse(buf.toString('utf8'));
+        const mcpCount = parsed.mcp && typeof parsed.mcp === 'object'
+          ? Object.keys(parsed.mcp.servers && typeof parsed.mcp.servers === 'object' ? parsed.mcp.servers : parsed.mcp).length
+          : 0;
+        console.log(`  opencode.json : [OK] valid UTF-8 JSON (default_agent=${parsed.default_agent || 'not set'}, model=${parsed.model || 'not set'}, mcp=${mcpCount})`);
+      } catch {
+        console.log('  opencode.json : [WARN] invalid JSON syntax');
+      }
     }
   } else {
-    console.log('  opencode.json : not found (see examples/opencode.ollama.json)');
+    console.log('  opencode.json : [INFO] not found (see examples/opencode.ollama.json)');
   }
+
+  checkCriticPin();
+  await checkOllama();
   check();
 }
 
 function help() {
-  console.log(`ATILLAYALCIN_AI_OS v${VERSION} — OpenCode 2.x Multi-Agent CLI
+  console.log(`ATILLAYALCIN_AI_OS v${VERSION} ? OpenCode 2.x Multi-Agent CLI
 
 Usage:
   npx atillayalcin-ai-os <command> [options]
 
 Commands:
-  install     Install 10 agents, 10 skills, 21 commands, team.yaml, and team/AGENTS.md
+  install     Install 10 agents, 10 skills, 22 commands, team.yaml, and team/AGENTS.md
   check       Verify all managed files in your OpenCode config directory
-  doctor      Inspect platform, opencode.json, and installed files
+  doctor      Inspect platform, opencode.json, Critic pin, Ollama models, and installed files
   uninstall   Remove ATILLAYALCIN_AI_OS managed files (keeps opencode.json)
   version     Print version
 
 Options:
   --copy            Copy files instead of symlinking (default on Windows)
   --symlink         Force symlinks (default on macOS/Linux)
+  --offline         Skip live Ollama HTTP check in doctor
   --target <path>   Custom OpenCode config directory (default: ~/.config/opencode)
 `);
 }
@@ -165,7 +219,7 @@ switch (cmd) {
   case 'install': install(); break;
   case 'check': check(); break;
   case 'uninstall': uninstall(); break;
-  case 'doctor': doctor(); break;
+  case 'doctor': await doctor(); break;
   case 'version':
   case '-v':
   case '--version':

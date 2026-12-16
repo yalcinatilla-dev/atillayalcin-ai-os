@@ -2,6 +2,16 @@
 
 All notable changes to **ATILLAYALCIN_AI_OS** are documented in this file.
 
+## [322.0.0] - 2026-12-16
+
+### Added
+- **`/full-audit` Macro Command (`commands/full-audit.md`)**: Single-command end-to-end chain executing `IntentGate -> Inherited Wisdom (.team/decisions/ADR-*.md) -> Parallel DOM-B/E Analysis -> Cross-Model Critic -> /adr-log`.
+- **IntentGate & 6-Section Delegation Template (`agents/orchestrator.md`)**: Pre-flight intent verification and structured `TASK / EXPECTED_OUTCOME / INHERITED_WISDOM / CONSTRAINTS / MUST_DO / MUST_NOT_DO` contract for local 9B?12B accuracy.
+- **Critic Fallback Chain (`agents/critic.md`)**: Sequential local fallback model guidance (`gemma4:12b -> qwen2.5:14b -> llama3.3:8b`) with explicit `[FALLBACK: SAME-FAMILY WARNING]` safeguard.
+- **Zero-Trust PII Guardrail (`scripts/pii_guardrail.py`)**: Zero-dependency scanner/redactor for TR IBAN, credit cards, checksum-verified TCKN, emails, phones, and custom enterprise terms (`--mask`, `--strict`, `--self-test`).
+- **Live `doctor` Diagnostics (`bin/cli.mjs`)**: Checks UTF-8 BOM/JSON validity in `opencode.json`, Critic model pin, and live Ollama reachability (`qwen3.5:9b`, `gemma4:12b`), plus `--offline` flag for CI.
+- **Node.js-Free Windows One-Liner (`install.ps1`)**: Standalone `irm https://raw.githubusercontent.com/yalcinatilla-dev/atillayalcin-ai-os/main/install.ps1 | iex` bootstrap without requiring Node.js or Git.
+
 ## [321.0.0] — 2026-12-13
 
 ### Added
