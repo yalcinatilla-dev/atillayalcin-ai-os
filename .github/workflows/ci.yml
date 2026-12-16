@@ -1,4 +1,4 @@
-name: CI ? Verify ATILLAYALCIN_AI_OS v322.0.0
+name: CI — Verify ATILLAYALCIN_AI_OS v323.0.0
 
 on:
   push:
@@ -33,10 +33,11 @@ jobs:
       - name: Verify auto-generated reference docs are in sync
         run: python scripts/generate_docs.py --check
 
-      - name: Run memory compactor & PII guardrail self-tests
+      - name: Run memory compactor & PII guardrail/hook self-tests
         run: |
           python scripts/memory_compact.py --self-test
           python scripts/pii_guardrail.py --self-test
+          python scripts/pii_pretool_hook.py --self-test
 
       - name: Syntax-check & run built-in Node CLI tests
         run: |

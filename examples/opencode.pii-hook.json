@@ -1,0 +1,18 @@
+{
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "web|search|fetch|mcp|http|browser|gmail|slack",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 scripts/pii_pretool_hook.py",
+            "env": {
+              "AIOS_PII_TERMS": "ConfidentialClientA,ProjectTitan"
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

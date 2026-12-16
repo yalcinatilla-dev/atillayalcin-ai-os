@@ -1,7 +1,7 @@
 {
   "name": "atillayalcin-ai-os",
-  "version": "322.0.0",
-  "description": "ATILLAYALCIN_AI_OS v322.0.0 — Local-First Multi-Agent Operating System for OpenCode 2.x (10 Agents, 8 Domains, 22 Commands, IntentGate, Cross-Model Critic, Zero-Trust PII Guardrail)",
+  "version": "323.0.0",
+  "description": "ATILLAYALCIN_AI_OS v323.0.0 — Local-First Multi-Agent Operating System for OpenCode 2.x (10 Agents, 8 Domains, 22 Commands, Adaptive Dispatch, init-ollama, Cross-Model Critic, PreToolUse PII Hook, Field Replay Benchmarks)",
   "type": "module",
   "bin": {
     "atillayalcin-ai-os": "bin/cli.mjs"
@@ -33,7 +33,9 @@
     "install:local": "node bin/cli.mjs install",
     "check": "node bin/cli.mjs check",
     "doctor": "node bin/cli.mjs doctor",
-    "pii:test": "python3 scripts/pii_guardrail.py --self-test"
+    "pii:test": "python3 scripts/pii_guardrail.py --self-test",
+    "init:ollama": "node bin/cli.mjs init-ollama",
+    "pii:hook-test": "python3 scripts/pii_pretool_hook.py --self-test"
   },
   "keywords": [
     "opencode",

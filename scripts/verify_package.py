@@ -1,6 +1,5 @@
 #!/usr/bin/env python3
 import os
-import re
 import sys
 import json
 import subprocess
@@ -32,7 +31,9 @@ def check_agents():
                 fail("orchestrator.md must allow subagent delegation")
             if "IntentGate" not in content or "INHERITED_WISDOM" not in content:
                 fail("orchestrator.md missing IntentGate or INHERITED_WISDOM delegation template")
-    print(f"[OK] Verified {len(files)} agents (OpenCode 2.x V2 permissions schema + IntentGate + Fallback).")
+            if "--serial" not in content:
+                fail("orchestrator.md missing Adaptive Dispatch (--serial/--parallel) rule")
+    print(f"[OK] Verified {len(files)} agents (OpenCode 2.x V2 permissions + IntentGate + Adaptive Dispatch + Fallback).")
 
 def check_skills():
     skills_dir = os.path.join(ROOT, "skills")
@@ -75,23 +76,38 @@ def check_core_files():
         "scripts/generate_docs.py",
         "scripts/memory_compact.py",
         "scripts/pii_guardrail.py",
+        "scripts/pii_pretool_hook.py",
         "tests/cli.test.mjs",
         "examples/opencode.mcp.json",
         "examples/automations.yaml",
         "examples/field-test-prompts.md",
+        "examples/opencode.ollama.json",
+        "examples/opencode.hybrid-critic.json",
+        "examples/opencode.adversarial-swarm.json",
+        "examples/opencode.pii-hook.json",
+        "examples/benchmarks/README.md",
+        "examples/benchmarks/01-hci-vs-nvme-san.md",
+        "examples/benchmarks/02-cloud-repatriation.md",
+        "examples/benchmarks/03-rfp-vendor-squeeze.md",
+        "examples/benchmarks/04-enterprise-rag-tco.md",
         "docs/.vitepress/config.mjs",
         "docs/reference/agents.md",
         "docs/reference/commands.md",
         "docs/reference/skills.md",
-        "examples/opencode.ollama.json",
-        "examples/opencode.hybrid-critic.json",
         ".github/workflows/ci.yml",
         "skills/aios-memory-adr/run_state.py",
     ]
     for rel in required:
         if not os.path.isfile(os.path.join(ROOT, rel)):
             fail(f"Missing required file: {rel}")
-    for jf in ["package.json", "examples/opencode.ollama.json", "examples/opencode.hybrid-critic.json", "examples/opencode.mcp.json"]:
+    for jf in [
+        "package.json",
+        "examples/opencode.ollama.json",
+        "examples/opencode.hybrid-critic.json",
+        "examples/opencode.adversarial-swarm.json",
+        "examples/opencode.pii-hook.json",
+        "examples/opencode.mcp.json",
+    ]:
         json.load(open(os.path.join(ROOT, jf), encoding="utf-8"))
     print(f"[OK] Verified {len(required)} core repo files & JSON manifests.")
 
@@ -102,13 +118,13 @@ def check_run_state():
         fail(f"run_state.py syntax error: {res.stderr}")
     print("[OK] Verified run_state.py syntax.")
 
-
-def check_pii_guardrail():
-    script = os.path.join(ROOT, "scripts/pii_guardrail.py")
-    res = subprocess.run([sys.executable, script, "--self-test"], capture_output=True, text=True)
-    if res.returncode != 0:
-        fail(f"pii_guardrail.py self-test failed: {res.stderr}")
-    print(res.stdout.strip())
+def check_pii_guardrails():
+    for rel in ["scripts/pii_guardrail.py", "scripts/pii_pretool_hook.py"]:
+        script = os.path.join(ROOT, rel)
+        res = subprocess.run([sys.executable, script, "--self-test"], capture_output=True, text=True)
+        if res.returncode != 0:
+            fail(f"{rel} self-test failed: {res.stderr}")
+        print(res.stdout.strip())
 
 if __name__ == "__main__":
     check_agents()
@@ -116,5 +132,5 @@ if __name__ == "__main__":
     check_commands()
     check_core_files()
     check_run_state()
-    check_pii_guardrail()
-    print("[PASS] ATILLAYALCIN_AI_OS v322.0.0 package verification succeeded.")
+    check_pii_guardrails()
+    print("[PASS] ATILLAYALCIN_AI_OS v323.0.0 package verification succeeded.")

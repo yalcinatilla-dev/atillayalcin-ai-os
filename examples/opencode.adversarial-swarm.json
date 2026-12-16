@@ -1,0 +1,62 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  "default_agent": "orchestrator",
+  "provider": {
+    "ollama": {
+      "npm": "@ai-sdk/openai-compatible",
+      "name": "Ollama Local (Adversarial Swarm — Sequential --serial)",
+      "options": {
+        "baseURL": "http://127.0.0.1:11434/v1",
+        "apiKey": "ollama"
+      },
+      "models": {
+        "gemma4-26b-a4b-qat": {
+          "name": "1. Observer/Parser — Gemma4-26B-A4B-QAT MoE (4B active)",
+          "limit": {
+            "context": 32768,
+            "output": 16384
+          }
+        },
+        "qwen3.5:9b": {
+          "name": "2. Red-Team Auditor — Qwen3.5-9B (16GB VRAM Safe)",
+          "limit": {
+            "context": 32768,
+            "output": 16384
+          }
+        },
+        "qwen4-35b-a3b-balanced": {
+          "name": "3. Strategist — Qwen4-35B-A3B MoE (3B active)",
+          "limit": {
+            "context": 32768,
+            "output": 16384
+          }
+        },
+        "nemotron3-nano-4b-genrm": {
+          "name": "4. Verifier / Critic — Nemotron3-Nano-4B-GenRM (Max 2 Loops)",
+          "limit": {
+            "context": 16384,
+            "output": 4096
+          }
+        }
+      }
+    },
+    "nvidia-nim": {
+      "npm": "@ai-sdk/openai-compatible",
+      "name": "NVIDIA Build NIM (Optional Cloud Burst — Non-Confidential Only)",
+      "options": {
+        "baseURL": "https://integrate.api.nvidia.com/v1",
+        "apiKey": "{env:NVIDIA_API_KEY}"
+      },
+      "models": {
+        "nvidia/nemotron-3-nano-30b-a3b": {
+          "name": "NVIDIA Nemotron 3 Nano 30B-A3B (NIM)",
+          "limit": {
+            "context": 32768,
+            "output": 16384
+          }
+        }
+      }
+    }
+  },
+  "model": "ollama/qwen4-35b-a3b-balanced"
+}

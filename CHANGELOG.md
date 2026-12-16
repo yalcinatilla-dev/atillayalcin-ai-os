@@ -2,6 +2,15 @@
 
 All notable changes to **ATILLAYALCIN_AI_OS** are documented in this file.
 
+## [323.0.0] - 2026-12-16
+
+### Added
+- **Adaptive Serial/Parallel Dispatch (`--serial` / `--parallel`):** Local single-GPU Ollama runs now default to sequential `DOM-B -> DOM-E` dispatch in `commands/full-audit.md` and `agents/orchestrator.md` to eliminate VRAM queue timeouts, while multi-GPU and cloud hosts support `--parallel`.
+- **One-Command Ollama Optimizer (`npx atillayalcin-ai-os init-ollama`):** Safely configures `limit: { context: 32768, output: 16384 }` for Thinking models in `opencode.json` (with automatic `.bak` backup, BOM stripping, and full MCP preservation) plus optional `--pin-critic` cross-model pinning and `doctor` Thinking Cap checks.
+- **Automatic `PreToolUse` PII Guardrail Hook (`scripts/pii_pretool_hook.py` & `examples/opencode.pii-hook.json`):** Zero-dependency outbound hook blocking TR IBAN, credit cards, checksum-verified TCKN, emails, phones, and custom `AIOS_PII_TERMS` before external web/MCP tool calls.
+- **Field Replay Benchmark Pack (`examples/benchmarks/`):** 4 anonymized enterprise IT scenarios (HCI vs. NVMe SAN, Cloud Repatriation, SIEM RFP Vendor Squeeze, Air-Gapped Enterprise RAG TCO) with a 10-point Cross-Model Critic scoring rubric.
+- **`<SYSTEM_KERNEL>` & Opt-in Adversarial Swarm Profile:** Hardware-agnostic CO-STAR + ReAct + S04 `[UNVERIFIED]` lock in `team/AGENTS.md` and opt-in `examples/opencode.adversarial-swarm.json` (`HauhauCS` sequential MoE + `Nemotron3-Nano-4B-GenRM` + optional `nvidia-nim` provider).
+
 ## [322.0.0] - 2026-12-16
 
 ### Added

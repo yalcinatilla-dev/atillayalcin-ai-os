@@ -9,9 +9,9 @@ import { fileURLToPath } from 'node:url';
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const CLI = path.resolve(__dirname, '..', 'bin', 'cli.mjs');
 
-test('CLI version prints v322.0.0', () => {
+test('CLI version prints v323.0.0', () => {
   const out = execFileSync(process.execPath, [CLI, 'version'], { encoding: 'utf8' });
-  assert.match(out, /322\.0\.0/);
+  assert.match(out, /323\.0\.0/);
 });
 
 test('CLI install (--copy), check, doctor (--offline), and uninstall lifecycle', () => {
@@ -29,13 +29,49 @@ test('CLI install (--copy), check, doctor (--offline), and uninstall lifecycle',
     assert.match(checkOut, /Verified all 44 managed items/);
 
     const doctorOut = execFileSync(process.execPath, [CLI, 'doctor', '--offline', '--target', tmpDir], { encoding: 'utf8' });
-    assert.match(doctorOut, /ATILLAYALCIN_AI_OS v322\.0\.0 Diagnostics/);
+    assert.match(doctorOut, /ATILLAYALCIN_AI_OS v323\.0\.0 Diagnostics/);
     assert.match(doctorOut, /Critic Pin/);
     assert.match(doctorOut, /Ollama\s+: skipped \(--offline\)/);
 
     const uninstallOut = execFileSync(process.execPath, [CLI, 'uninstall', '--target', tmpDir], { encoding: 'utf8' });
     assert.match(uninstallOut, /Removed 44 ATILLAYALCIN_AI_OS items/);
     assert.ok(!fs.existsSync(path.join(tmpDir, 'agents', 'orchestrator.md')));
+  } finally {
+    fs.rmSync(tmpDir, { recursive: true, force: true });
+  }
+});
+
+test('CLI init-ollama configures Thinking limits, preserves MCP servers, and pins critic', () => {
+  const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'aios-ollama-'));
+  try {
+    execFileSync(process.execPath, [CLI, 'install', '--copy', '--target', tmpDir], { encoding: 'utf8' });
+
+    const cfgPath = path.join(tmpDir, 'opencode.json');
+    fs.writeFileSync(cfgPath, JSON.stringify({
+      mcp: { demo: { type: 'local', command: ['echo', 'ok'] } },
+      provider: { ollama: { models: { 'qwen3.5:9b': { name: 'Custom Qwen' } } } },
+    }, null, 2), 'utf8');
+
+    const initOut = execFileSync(
+      process.execPath,
+      [CLI, 'init-ollama', '--pin-critic', '--target', tmpDir],
+      { encoding: 'utf8' }
+    );
+    assert.match(initOut, /Configured Ollama Thinking limits \(context=32768, output=16384\)/);
+    assert.match(initOut, /Pinned .*critic\.md to ollama\/gemma4:12b/);
+    assert.ok(fs.existsSync(`${cfgPath}.bak`));
+
+    const cfg = JSON.parse(fs.readFileSync(cfgPath, 'utf8'));
+    assert.equal(cfg.default_agent, 'orchestrator');
+    assert.equal(cfg.mcp.demo.type, 'local');
+    assert.equal(cfg.provider.ollama.models['qwen3.5:9b'].name, 'Custom Qwen');
+    assert.equal(cfg.provider.ollama.models['qwen3.5:9b'].limit.context, 32768);
+    assert.equal(cfg.provider.ollama.models['qwen3.5:9b'].limit.output, 16384);
+    assert.equal(cfg.provider.ollama.models['gemma4:12b'].limit.output, 16384);
+
+    const doctorOut = execFileSync(process.execPath, [CLI, 'doctor', '--offline', '--target', tmpDir], { encoding: 'utf8' });
+    assert.match(doctorOut, /Thinking Cap\s+: \[OK\]/);
+    assert.match(doctorOut, /Critic Pin\s+: \[OK\] pinned to ollama\/gemma4:12b/);
   } finally {
     fs.rmSync(tmpDir, { recursive: true, force: true });
   }

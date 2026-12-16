@@ -7,7 +7,7 @@ import { fileURLToPath } from 'node:url';
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const PKG_ROOT = path.resolve(__dirname, '..');
-const VERSION = '322.0.0';
+const VERSION = '323.0.0';
 
 const args = process.argv.slice(2);
 const cmd = args[0] || 'help';
@@ -87,10 +87,112 @@ function install() {
   const modeLabel = useCopy ? 'copy' : 'symlink';
   console.log(`[OK] ATILLAYALCIN_AI_OS v${VERSION} installed (${modeLabel}) into ${TARGET_DIR} (${items.length} items).`);
   console.log('');
-  console.log(`Recommended snippet for ${path.join(TARGET_DIR, 'opencode.json')} (not modified automatically):`);
-  console.log('  { "default_agent": "orchestrator" }');
+  console.log('Next step (recommended for Ollama Thinking models + Cross-Model Critic):');
+  console.log('  npx atillayalcin-ai-os init-ollama --pin-critic');
   console.log('');
   console.log('Restart OpenCode Desktop / CLI to load all 10 agents and 22 slash commands (including /full-audit).');
+}
+
+function initOllama() {
+  const primaryModel = getFlagValue('--primary') || 'qwen3.5:9b';
+  const criticModel = getFlagValue('--critic') || 'gemma4:12b';
+  const contextLimit = Number.parseInt(getFlagValue('--context') || '32768', 10) || 32768;
+  const outputLimit = Number.parseInt(getFlagValue('--output') || '16384', 10) || 16384;
+  const pinCritic = args.includes('--pin-critic');
+
+  fs.mkdirSync(TARGET_DIR, { recursive: true });
+  const cfgPath = path.join(TARGET_DIR, 'opencode.json');
+  let config = {};
+  let backedUp = false;
+
+  if (fs.existsSync(cfgPath)) {
+    const rawBuf = fs.readFileSync(cfgPath);
+    const hasBom = rawBuf.length >= 3 && rawBuf[0] === 0xef && rawBuf[1] === 0xbb && rawBuf[2] === 0xbf;
+    const rawText = (hasBom ? rawBuf.subarray(3) : rawBuf).toString('utf8');
+    try {
+      config = JSON.parse(rawText);
+    } catch (err) {
+      console.error(`[FAIL] Existing ${cfgPath} is not valid JSON: ${err.message}`);
+      process.exit(1);
+    }
+    fs.copyFileSync(cfgPath, `${cfgPath}.bak`);
+    backedUp = true;
+  } else {
+    config.$schema = 'https://opencode.ai/config.json';
+  }
+
+  if (!config.default_agent) {
+    config.default_agent = 'orchestrator';
+  }
+  if (!config.provider || typeof config.provider !== 'object') {
+    config.provider = {};
+  }
+  if (!config.provider.ollama || typeof config.provider.ollama !== 'object') {
+    config.provider.ollama = {
+      npm: '@ai-sdk/openai-compatible',
+      name: 'Ollama Local',
+      options: {
+        baseURL: 'http://127.0.0.1:11434/v1',
+        apiKey: 'ollama',
+      },
+      models: {},
+    };
+  }
+  const ollama = config.provider.ollama;
+  if (!ollama.npm) ollama.npm = '@ai-sdk/openai-compatible';
+  if (!ollama.name) ollama.name = 'Ollama Local';
+  if (!ollama.options || typeof ollama.options !== 'object') {
+    ollama.options = { baseURL: 'http://127.0.0.1:11434/v1', apiKey: 'ollama' };
+  }
+  if (!ollama.models || typeof ollama.models !== 'object') {
+    ollama.models = {};
+  }
+
+  const ensureModel = (id, defaultLabel) => {
+    if (!ollama.models[id] || typeof ollama.models[id] !== 'object') {
+      ollama.models[id] = { name: defaultLabel };
+    }
+    if (!ollama.models[id].name) {
+      ollama.models[id].name = defaultLabel;
+    }
+    ollama.models[id].limit = {
+      context: contextLimit,
+      output: outputLimit,
+    };
+  };
+
+  ensureModel(primaryModel, `${primaryModel} (Primary Local)`);
+  ensureModel(criticModel, `${criticModel} (Cross-Model Critic)`);
+
+  if (!config.model) {
+    config.model = `ollama/${primaryModel}`;
+  }
+
+  fs.writeFileSync(cfgPath, `${JSON.stringify(config, null, 2)}\n`, 'utf8');
+  console.log(`[OK] Configured Ollama Thinking limits (context=${contextLimit}, output=${outputLimit}) in ${cfgPath}`);
+  if (backedUp) {
+    console.log(`[OK] Previous config backed up to ${cfgPath}.bak`);
+  }
+  console.log(`[OK] Models ready: ollama/${primaryModel}, ollama/${criticModel}`);
+
+  if (pinCritic) {
+    const criticPath = path.join(TARGET_DIR, 'agents', 'critic.md');
+    if (fs.existsSync(criticPath)) {
+      let criticRaw = fs.readFileSync(criticPath, 'utf8');
+      const targetLine = `model: ollama/${criticModel}`;
+      if (/^#\s*model:\s*.+$/m.test(criticRaw)) {
+        criticRaw = criticRaw.replace(/^#\s*model:\s*.+$/m, targetLine);
+      } else if (/^model:\s*.+$/m.test(criticRaw)) {
+        criticRaw = criticRaw.replace(/^model:\s*.+$/m, targetLine);
+      } else {
+        criticRaw = criticRaw.replace(/^---\r?\n/, `---\n${targetLine}\n`);
+      }
+      fs.writeFileSync(criticPath, criticRaw, 'utf8');
+      console.log(`[OK] Pinned ${criticPath} to ollama/${criticModel}`);
+    } else {
+      console.log(`[WARN] ${criticPath} not found. Run 'npx atillayalcin-ai-os install' first, then re-run with --pin-critic.`);
+    }
+  }
 }
 
 function check() {
@@ -158,7 +260,7 @@ function checkCriticPin() {
   if (match) {
     console.log(`  Critic Pin    : [OK] pinned to ${match[1].trim()}`);
   } else {
-    console.log('  Critic Pin    : [INFO] using default model (uncomment `model: ollama/gemma4:12b` in agents/critic.md for Cross-Model audit)');
+    console.log('  Critic Pin    : [INFO] using default model (run `npx atillayalcin-ai-os init-ollama --pin-critic` for Cross-Model audit)');
   }
 }
 
@@ -173,7 +275,7 @@ async function doctor() {
     const buf = fs.readFileSync(cfg);
     const hasBom = buf.length >= 3 && buf[0] === 0xef && buf[1] === 0xbb && buf[2] === 0xbf;
     if (hasBom) {
-      console.log('  opencode.json : [WARN] UTF-8 BOM detected (re-save as UTF-8 without BOM)');
+      console.log('  opencode.json : [WARN] UTF-8 BOM detected (run: npx atillayalcin-ai-os init-ollama)');
     } else {
       try {
         const parsed = JSON.parse(buf.toString('utf8'));
@@ -181,12 +283,24 @@ async function doctor() {
           ? Object.keys(parsed.mcp.servers && typeof parsed.mcp.servers === 'object' ? parsed.mcp.servers : parsed.mcp).length
           : 0;
         console.log(`  opencode.json : [OK] valid UTF-8 JSON (default_agent=${parsed.default_agent || 'not set'}, model=${parsed.model || 'not set'}, mcp=${mcpCount})`);
+
+        const ollamaModels = parsed.provider && parsed.provider.ollama && parsed.provider.ollama.models
+          ? Object.entries(parsed.provider.ollama.models)
+          : [];
+        const missingLimits = ollamaModels
+          .filter(([, m]) => !m || !m.limit || !m.limit.output || m.limit.output < 8192)
+          .map(([id]) => id);
+        if (ollamaModels.length > 0 && missingLimits.length > 0) {
+          console.log(`  Thinking Cap  : [WARN] output limit missing/low on ${missingLimits.join(', ')} (run: npx atillayalcin-ai-os init-ollama)`);
+        } else if (ollamaModels.length > 0) {
+          console.log(`  Thinking Cap  : [OK] explicit context/output limits set on ${ollamaModels.length} Ollama model(s)`);
+        }
       } catch {
         console.log('  opencode.json : [WARN] invalid JSON syntax');
       }
     }
   } else {
-    console.log('  opencode.json : [INFO] not found (see examples/opencode.ollama.json)');
+    console.log('  opencode.json : [INFO] not found (run: npx atillayalcin-ai-os init-ollama)');
   }
 
   checkCriticPin();
@@ -195,28 +309,35 @@ async function doctor() {
 }
 
 function help() {
-  console.log(`ATILLAYALCIN_AI_OS v${VERSION} ? OpenCode 2.x Multi-Agent CLI
+  console.log(`ATILLAYALCIN_AI_OS v${VERSION} — OpenCode 2.x Multi-Agent CLI
 
 Usage:
   npx atillayalcin-ai-os <command> [options]
 
 Commands:
-  install     Install 10 agents, 10 skills, 22 commands, team.yaml, and team/AGENTS.md
-  check       Verify all managed files in your OpenCode config directory
-  doctor      Inspect platform, opencode.json, Critic pin, Ollama models, and installed files
-  uninstall   Remove ATILLAYALCIN_AI_OS managed files (keeps opencode.json)
-  version     Print version
+  install      Install 10 agents, 10 skills, 22 commands, team.yaml, and team/AGENTS.md
+  init-ollama  Safely configure Ollama Thinking limits (32k/16k) in opencode.json (+ optional --pin-critic)
+  check        Verify all managed files in your OpenCode config directory
+  doctor       Inspect platform, opencode.json, Thinking limits, Critic pin, Ollama models, and installed files
+  uninstall    Remove ATILLAYALCIN_AI_OS managed files (keeps opencode.json)
+  version      Print version
 
 Options:
-  --copy            Copy files instead of symlinking (default on Windows)
-  --symlink         Force symlinks (default on macOS/Linux)
-  --offline         Skip live Ollama HTTP check in doctor
-  --target <path>   Custom OpenCode config directory (default: ~/.config/opencode)
+  --copy              Copy files instead of symlinking (default on Windows)
+  --symlink           Force symlinks (default on macOS/Linux)
+  --offline           Skip live Ollama HTTP check in doctor
+  --pin-critic        Pin agents/critic.md to ollama/<critic> during init-ollama
+  --primary <model>   Primary Ollama model for init-ollama (default: qwen3.5:9b)
+  --critic <model>    Critic Ollama model for init-ollama (default: gemma4:12b)
+  --context <tokens>  Context limit for init-ollama (default: 32768)
+  --output <tokens>   Output token limit for init-ollama (default: 16384)
+  --target <path>     Custom OpenCode config directory (default: ~/.config/opencode)
 `);
 }
 
 switch (cmd) {
   case 'install': install(); break;
+  case 'init-ollama': initOllama(); break;
   case 'check': check(); break;
   case 'uninstall': uninstall(); break;
   case 'doctor': await doctor(); break;
