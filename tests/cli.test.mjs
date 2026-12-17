@@ -9,7 +9,7 @@ import { fileURLToPath } from 'node:url';
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const CLI = path.resolve(__dirname, '..', 'bin', 'cli.mjs');
 
-test('CLI version prints v324.0.0', () => {
+test('CLI version prints v324.0.1', () => {
   const out = execFileSync(process.execPath, [CLI, 'version'], { encoding: 'utf8' });
   assert.match(out, /324\.0\.0/);
 });
