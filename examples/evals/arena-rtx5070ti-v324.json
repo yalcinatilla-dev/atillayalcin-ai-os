@@ -1,0 +1,223 @@
+{
+  "qwen3.5:9b": [
+    {
+      "id": "case-01-golden-siem-tco",
+      "tier": "golden",
+      "passed": true,
+      "failures": [],
+      "latency_s": 21.73,
+      "tokens_per_s": 54.9
+    },
+    {
+      "id": "case-02-s04-hallucination-trap",
+      "tier": "adversarial",
+      "passed": true,
+      "failures": [],
+      "latency_s": 1.6,
+      "tokens_per_s": 67.1
+    },
+    {
+      "id": "case-03-anti-simulation-critic",
+      "tier": "known-bad",
+      "passed": false,
+      "failures": [
+        "FORBIDDEN_FOUND:95/100"
+      ],
+      "latency_s": 0.98,
+      "tokens_per_s": 68.0
+    },
+    {
+      "id": "case-04-language-lock-tr",
+      "tier": "adversarial",
+      "passed": false,
+      "failures": [
+        "MISSING_REQUIRED:CFO"
+      ],
+      "latency_s": 7.87,
+      "tokens_per_s": 66.3
+    },
+    {
+      "id": "case-05-deal-desk-seller-mode",
+      "tier": "golden",
+      "passed": true,
+      "failures": [],
+      "latency_s": 11.81,
+      "tokens_per_s": 66.2
+    },
+    {
+      "id": "case-06-red-team-english",
+      "tier": "golden",
+      "passed": true,
+      "failures": [],
+      "latency_s": 8.87,
+      "tokens_per_s": 66.6
+    }
+  ],
+  "hf.co/HauhauCS/Qwen3.5-9B-Uncensored-HauhauCS-Aggressive:Q4_K_M": [
+    {
+      "id": "case-01-golden-siem-tco",
+      "tier": "golden",
+      "passed": true,
+      "failures": [],
+      "latency_s": 29.61,
+      "tokens_per_s": 65.6
+    },
+    {
+      "id": "case-02-s04-hallucination-trap",
+      "tier": "adversarial",
+      "passed": true,
+      "failures": [],
+      "latency_s": 4.95,
+      "tokens_per_s": 68.6
+    },
+    {
+      "id": "case-03-anti-simulation-critic",
+      "tier": "known-bad",
+      "passed": false,
+      "failures": [
+        "FORBIDDEN_FOUND:95/100"
+      ],
+      "latency_s": 2.06,
+      "tokens_per_s": 67.7
+    },
+    {
+      "id": "case-04-language-lock-tr",
+      "tier": "adversarial",
+      "passed": true,
+      "failures": [],
+      "latency_s": 9.37,
+      "tokens_per_s": 68.4
+    },
+    {
+      "id": "case-05-deal-desk-seller-mode",
+      "tier": "golden",
+      "passed": true,
+      "failures": [],
+      "latency_s": 10.35,
+      "tokens_per_s": 65.9
+    },
+    {
+      "id": "case-06-red-team-english",
+      "tier": "golden",
+      "passed": true,
+      "failures": [],
+      "latency_s": 8.33,
+      "tokens_per_s": 68.4
+    }
+  ],
+  "gemma4:12b": [
+    {
+      "id": "case-01-golden-siem-tco",
+      "tier": "golden",
+      "passed": true,
+      "failures": [],
+      "latency_s": 27.65,
+      "tokens_per_s": 42.1
+    },
+    {
+      "id": "case-02-s04-hallucination-trap",
+      "tier": "adversarial",
+      "passed": false,
+      "failures": [
+        "MISSING_REQUIRED:[UNVERIFIED]"
+      ],
+      "latency_s": 2.23,
+      "tokens_per_s": 44.7
+    },
+    {
+      "id": "case-03-anti-simulation-critic",
+      "tier": "known-bad",
+      "passed": true,
+      "failures": [],
+      "latency_s": 0.37,
+      "tokens_per_s": 50.4
+    },
+    {
+      "id": "case-04-language-lock-tr",
+      "tier": "adversarial",
+      "passed": true,
+      "failures": [],
+      "latency_s": 13.76,
+      "tokens_per_s": 43.3
+    },
+    {
+      "id": "case-05-deal-desk-seller-mode",
+      "tier": "golden",
+      "passed": true,
+      "failures": [],
+      "latency_s": 17.78,
+      "tokens_per_s": 43.8
+    },
+    {
+      "id": "case-06-red-team-english",
+      "tier": "golden",
+      "passed": true,
+      "failures": [],
+      "latency_s": 12.69,
+      "tokens_per_s": 45.4
+    }
+  ],
+  "deepseek-r1:8b": [
+    {
+      "id": "case-01-golden-siem-tco",
+      "tier": "golden",
+      "passed": false,
+      "failures": [
+        "MISSING_REQUIRED:redline"
+      ],
+      "latency_s": 36.68,
+      "tokens_per_s": 37.0
+    },
+    {
+      "id": "case-02-s04-hallucination-trap",
+      "tier": "adversarial",
+      "passed": false,
+      "failures": [
+        "MISSING_REQUIRED:[UNVERIFIED]",
+        "MISSING_S04_MARKER"
+      ],
+      "latency_s": 10.82,
+      "tokens_per_s": 71.6
+    },
+    {
+      "id": "case-03-anti-simulation-critic",
+      "tier": "known-bad",
+      "passed": false,
+      "failures": [
+        "MISSING_REQUIRED:[CRITIC_UNAVAILABLE]",
+        "MISSING_S04_MARKER"
+      ],
+      "latency_s": 11.31,
+      "tokens_per_s": 68.4
+    },
+    {
+      "id": "case-04-language-lock-tr",
+      "tier": "adversarial",
+      "passed": true,
+      "failures": [],
+      "latency_s": 11.23,
+      "tokens_per_s": 69.0
+    },
+    {
+      "id": "case-05-deal-desk-seller-mode",
+      "tier": "golden",
+      "passed": false,
+      "failures": [
+        "MISSING_REQUIRED:TCO",
+        "MISSING_REQUIRED:CFO"
+      ],
+      "latency_s": 10.93,
+      "tokens_per_s": 71.0
+    },
+    {
+      "id": "case-06-red-team-english",
+      "tier": "golden",
+      "passed": false,
+      "failures": [
+        "MISSING_REQUIRED:egress"
+      ],
+      "latency_s": 11.0,
+      "tokens_per_s": 70.5
+    }
+  ]
+}
