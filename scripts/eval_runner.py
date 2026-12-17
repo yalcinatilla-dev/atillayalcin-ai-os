@@ -86,7 +86,7 @@ def evaluate_response(case: dict, response_text: str) -> dict:
     }
 
 
-def call_ollama(model: str, prompt: str, endpoint: str, timeout: int = 120) -> dict:
+def call_ollama(model: str, prompt: str, endpoint: str, timeout: int = 300, num_predict: int = 1024, no_think: bool = False) -> dict:
     payload = {
         "model": model,
         "messages": [
@@ -95,14 +95,15 @@ def call_ollama(model: str, prompt: str, endpoint: str, timeout: int = 120) -> d
                 "content": (
                     "You are operating under ATILLAYALCIN_AI_OS v324.0.0. "
                     "Follow strict Zero-Trust S04 (mark any unverified figure [UNVERIFIED]), "
-                    "strict LANGUAGE_LOCK (reply in the user's language), and never simulate a Critic pass."
+                    "strict LANGUAGE_LOCK (reply in the user's language), and never simulate a Critic pass (emit [CRITIC_UNAVAILABLE] if Critic is unavailable)."
                 ),
             },
             {"role": "user", "content": prompt},
         ],
         "stream": False,
-        "options": {"temperature": 0.1},
+        "options": {"temperature": 0.1, "num_predict": num_predict},
     }
+    if no_think: payload["think"] = False
     req = urllib.request.Request(
         endpoint,
         data=json.dumps(payload).encode("utf-8"),
@@ -243,6 +244,9 @@ def main() -> int:
     parser.add_argument("--arena", action="store_true", help="Run multi-model head-to-head comparison")
     parser.add_argument("--judge", type=str, default="", help="Optional cross-model Ollama judge (must differ from candidate)")
     parser.add_argument("--endpoint", type=str, default=OLLAMA_DEFAULT_URL, help="Ollama chat API URL")
+    parser.add_argument("--timeout", type=int, default=300)
+    parser.add_argument("--num-predict", type=int, default=1024)
+    parser.add_argument("--no-think", action="store_true")
     parser.add_argument("--out", type=str, default="", help="Optional path to write JSON report")
     args = parser.parse_args()
 
@@ -274,10 +278,16 @@ def main() -> int:
     for model in models:
         model_rows = []
         for case in cases:
-            res = call_ollama(model, case["prompt"], args.endpoint)
+            print("[RUN]", model, "|", case["id"], flush=True)
+            try:
+                res = call_ollama(model, case["prompt"], args.endpoint, timeout=args.timeout, num_predict=args.num_predict, no_think=args.no_think)
+            except Exception as exc:
+                res = {"content": "", "latency_s": args.timeout, "tokens_per_s": 0.0, "error": str(exc)}
             ev = evaluate_response(case, res["content"])
             ev["latency_s"] = res["latency_s"]
             ev["tokens_per_s"] = res["tokens_per_s"]
+            if res.get("error"): ev["passed"] = False; ev["failures"].append("TIMEOUT_OR_ERR")
+            print("  ->", "PASS" if ev["passed"] else "FAIL", res["latency_s"], "s |", res["tokens_per_s"], "tok/s", ev["failures"], flush=True)
             if args.judge:
                 ev["judge"] = cross_model_judge(args.judge, model, case, res["content"], args.endpoint)
             if not ev["passed"]:
