@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""ATILLAYALCIN_AI_OS v324.0.0 — Zero-Trust PII Guardrail (PreToolUse / PostToolUse).
+"""ATILLAYALCIN_AI_OS v324.0.1 — Zero-Trust PII Guardrail (PreToolUse / PostToolUse).
 
 Zero-dependency scanner & redactor for sensitive enterprise/personal identifiers:
 TR IBAN, Credit Cards, Turkish National ID (TCKN with checksum validation),

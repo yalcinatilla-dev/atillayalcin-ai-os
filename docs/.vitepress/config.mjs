@@ -1,6 +1,6 @@
 export default {
   base: '/atillayalcin-ai-os/',
-  title: 'ATILLAYALCIN_AI_OS v321.0.0',
+  title: 'ATILLAYALCIN_AI_OS v324.0.1',
   description: 'Local-First Multi-Agent Operating System for OpenCode 2.x',
   themeConfig: {
     nav: [
@@ -15,7 +15,7 @@ export default {
         text: 'Reference (Auto-Generated)',
         items: [
           { text: '10 Live Agents', link: '/reference/agents' },
-          { text: '21 Slash Commands', link: '/reference/commands' },
+          { text: '27 Slash Commands', link: '/reference/commands' },
           { text: '10 Domain Skills', link: '/reference/skills' }
         ]
       },

@@ -2,6 +2,12 @@
 
 All notable changes to **ATILLAYALCIN_AI_OS** are documented in this file.
 
+## [324.0.1] - 2026-12-17
+
+### Fixed & Improved
+- **npm & Docs Metadata Sync:** Updated `package.json` homepage to `https://www.atillayalcin.ai/#aios-engine`, updated README badge (`21 Core -> 27 Core`), and synced VitePress docs (`https://yalcinatilla-dev.github.io/atillayalcin-ai-os/`) to `v324.0.1`.
+- **Eval Runner & Verified Arena Tarball Inclusion:** Packaged live progress output, `--no-think`, `--num-predict`, `--timeout 300`, explicit `[CRITIC_UNAVAILABLE]` handling in `scripts/eval_runner.py`, and the verified 4-model RTX 5070 Ti Arena report (`examples/evals/arena-rtx5070ti-v324.json`) into the npm release.
+
 ## [324.0.0] - 2026-12-17
 
 ### Added — Adversarial Eval & Verification Suite

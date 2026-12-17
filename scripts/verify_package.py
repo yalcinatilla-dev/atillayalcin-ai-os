@@ -151,4 +151,4 @@ if __name__ == "__main__":
     check_core_files()
     check_run_state()
     check_pii_guardrails()
-    print("[PASS] ATILLAYALCIN_AI_OS v324.0.0 package verification succeeded.")
+    print("[PASS] ATILLAYALCIN_AI_OS v324.0.1 package verification succeeded.")
