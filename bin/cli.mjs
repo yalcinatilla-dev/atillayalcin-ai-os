@@ -1,13 +1,14 @@
 #!/usr/bin/env node
 import fs from 'node:fs';
 import path from 'node:path';
+import { spawnSync } from 'node:child_process';
 import os from 'node:os';
 import { fileURLToPath } from 'node:url';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const PKG_ROOT = path.resolve(__dirname, '..');
-const VERSION = '323.0.1';
+const VERSION = '324.0.0';
 
 const args = process.argv.slice(2);
 const cmd = args[0] || 'help';
@@ -90,7 +91,7 @@ function install() {
   console.log('Next step (recommended for Ollama Thinking models + Cross-Model Critic):');
   console.log('  npx atillayalcin-ai-os init-ollama --pin-critic');
   console.log('');
-  console.log('Restart OpenCode Desktop / CLI to load all 10 agents and 22 slash commands (including /full-audit).');
+  console.log('Restart OpenCode Desktop / CLI to load all 10 agents and 27 slash commands (including /full-audit).');
 }
 
 function initOllama() {
@@ -331,8 +332,24 @@ Options:
   --critic <model>    Critic Ollama model for init-ollama (default: gemma4:12b)
   --context <tokens>  Context limit for init-ollama (default: 32768)
   --output <tokens>   Output token limit for init-ollama (default: 16384)
+  eval                Run local Eval & Model Arena (scripts/eval_runner.py)
+  trace-audit         Run forensic session audit or --seal ADR (scripts/trace_audit.py)
   --target <path>     Custom OpenCode config directory (default: ~/.config/opencode)
 `);
+}
+
+
+function runPythonScript(scriptRel, passthroughArgs) {
+  const scriptPath = path.join(PKG_ROOT, scriptRel);
+  const candidates = process.platform === 'win32' ? ['python', 'py', 'python3'] : ['python3', 'python'];
+  for (const bin of candidates) {
+    const res = spawnSync(bin, [scriptPath, ...passthroughArgs], { stdio: 'inherit' });
+    if (!res.error) {
+      process.exit(res.status ?? 0);
+    }
+  }
+  console.error('Error: Python 3 is required to run ' + scriptRel + '.');
+  process.exit(1);
 }
 
 switch (cmd) {
@@ -341,6 +358,8 @@ switch (cmd) {
   case 'check': check(); break;
   case 'uninstall': uninstall(); break;
   case 'doctor': await doctor(); break;
+  case 'eval': runPythonScript(path.join('scripts', 'eval_runner.py'), args.slice(1)); break;
+  case 'trace-audit': runPythonScript(path.join('scripts', 'trace_audit.py'), args.slice(1)); break;
   case 'version':
   case '-v':
   case '--version':

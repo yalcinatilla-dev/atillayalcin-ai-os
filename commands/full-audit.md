@@ -3,7 +3,7 @@ description: "[MACRO] Run end-to-end IntentGate -> Inherited Wisdom -> Adaptive 
 agent: orchestrator
 ---
 
-Execute `/full-audit` under `ATILLAYALCIN_AI_OS v323.0.1` (End-to-End Sovereign Audit Macro) for the user's request below.
+Execute `/full-audit` under `ATILLAYALCIN_AI_OS v324.0.0` (End-to-End Sovereign Audit Macro) for the user's request below.
 Respect `team/AGENTS.md` (`<SYSTEM_KERNEL>`, Zero-Trust S04, Priority Hierarchy, Adaptive Output Mode).
 **HARD LANGUAGE LOCK:** Produce 100% of orchestration notes, subagent reports, Critic verdict, and final recommendations in the exact language of the user's input (Turkish input -> 100% clean Turkish output).
 

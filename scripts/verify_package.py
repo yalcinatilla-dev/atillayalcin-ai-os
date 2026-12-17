@@ -51,8 +51,20 @@ def check_skills():
 def check_commands():
     cmd_dir = os.path.join(ROOT, "commands")
     files = sorted(f for f in os.listdir(cmd_dir) if f.endswith(".md"))
-    if len(files) != 22:
-        fail(f"Expected 22 commands, found {len(files)}")
+    if len(files) != 27:
+        fail(f"Expected 27 commands, found {len(files)}")
+    if "eval-builder.md" not in files:
+        fail("Missing required flagship command: commands/eval-builder.md")
+    if "model-arena.md" not in files:
+        fail("Missing required flagship command: commands/model-arena.md")
+    if "red-team.md" not in files:
+        fail("Missing required flagship command: commands/red-team.md")
+    if "trace-audit.md" not in files:
+        fail("Missing required flagship command: commands/trace-audit.md")
+    if "deal-desk.md" not in files:
+        fail("Missing required flagship command: commands/deal-desk.md")
+    if "adr-seal.md" not in files:
+        fail("Missing required flagship command: commands/adr-seal.md")
     if "full-audit.md" not in files:
         fail("Missing required macro command: commands/full-audit.md")
     for f in files:
@@ -79,6 +91,10 @@ def check_core_files():
         "scripts/memory_compact.py",
         "scripts/pii_guardrail.py",
         "scripts/pii_pretool_hook.py",
+        "examples/evals/README.md",
+        "examples/evals/starter-enterprise-eval.jsonl",
+        "scripts/trace_audit.py",
+        "scripts/eval_runner.py",
         "tests/cli.test.mjs",
         "examples/opencode.mcp.json",
         "examples/automations.yaml",
@@ -135,4 +151,4 @@ if __name__ == "__main__":
     check_core_files()
     check_run_state()
     check_pii_guardrails()
-    print("[PASS] ATILLAYALCIN_AI_OS v323.0.1 package verification succeeded.")
+    print("[PASS] ATILLAYALCIN_AI_OS v324.0.0 package verification succeeded.")

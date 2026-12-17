@@ -2,6 +2,15 @@
 
 All notable changes to **ATILLAYALCIN_AI_OS** are documented in this file.
 
+## [324.0.0] - 2026-12-17
+
+### Added — Adversarial Eval & Verification Suite
+- **6 Flagship Slash Commands (`22 -> 27` total):** Added `/eval-builder`, `/model-arena`, `/red-team`, `/trace-audit`, `/deal-desk` (`--mode buyer|seller`), and `/adr-seal`.
+- **Zero-Dependency Local Eval & Model Arena Engine (`scripts/eval_runner.py`):** Runs Golden, Adversarial, and Known-Bad JSONL suites against local Ollama models with deterministic S04, Language-Lock, and Anti-Simulation assertions plus optional Cross-Model LLM-as-Judge scoring (`judge != candidate` enforced).
+- **Forensic Session Auditor & SHA-256 ADR Sealer (`scripts/trace_audit.py`):** Detects simulated Critic passes, PII/secret leaks, unverified hard claims, language drift, and cross-run context bleed; outputs Trust Score (0–100) and SHA-256 Trust Receipts.
+- **Starter Enterprise Eval Pack (`examples/evals/starter-enterprise-eval.jsonl`):** 6 ready-to-run enterprise TCO, S04, anti-simulation, and red-team test cases.
+- **CLI Subcommands (`bin/cli.mjs`):** Added `npx atillayalcin-ai-os eval` and `npx atillayalcin-ai-os trace-audit` with 0 npm dependencies.
+
 ## [323.0.1] - 2026-12-16
 
 ### Fixed

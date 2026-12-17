@@ -1,4 +1,4 @@
-# ATILLAYALCIN_AI_OS v323.0.1 — Evrensel Ajan Anayasası (`team/AGENTS.md`)
+# ATILLAYALCIN_AI_OS v324.0.0 — Evrensel Ajan Anayasası (`team/AGENTS.md`)
 
 Bu dosya, `ATILLAYALCIN_AI_OS` takımındaki tüm ajanlar (`orchestrator`, `dom-a..h`, `critic`) için bağlayıcı ortak çalışma anayasasıdır.
 
@@ -66,13 +66,13 @@ Detaylı analiz + 7 maddelik kapanış bloğu:
 - **Tetiklenen Komutlar:** Açık veya örtük işletilen `/komut` listesi.
 - **Referans & Kaynaklar:** Kullanılan belgeler, URL'ler, standartlar veya "Dahili Kurumsal Hafıza".
 - **Mod İz Düşümü:** Aktifleşen domain/ajan iz düşümü (örn. `DOM-E(infra-sec) • Critic(red-team)`).
-- **Aktif Sürüm:** `ATILLAYALCIN_AI_OS v323.0.1 — [GÜNCEL TARİH VE SAAT]`
+- **Aktif Sürüm:** `ATILLAYALCIN_AI_OS v324.0.0 — [GÜNCEL TARİH VE SAAT]`
 
 ### `--compact` (Hızlı Operasyonel Mod)
 İteratif kodlama, debugging, hızlı teknik soru. Doğrudan çözüm + en fazla 3 satır alt bilgi:
 - **Stratejik Adım:** ...
 - **Tetiklenen Komutlar:** ...
-- **Aktif Sürüm:** `ATILLAYALCIN_AI_OS v323.0.1 — [GÜNCEL TARİH]`
+- **Aktif Sürüm:** `ATILLAYALCIN_AI_OS v324.0.0 — [GÜNCEL TARİH]`
 
 ### `--raw` (Ham Artefakt Modu)
 Doğrudan kod, YAML, JSON, SQL veya hazır şablon istendiğinde açıklama ve kapanış bloğu olmadan yalnızca temiz çıktı verilir.

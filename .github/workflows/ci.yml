@@ -1,4 +1,4 @@
-name: CI — Verify ATILLAYALCIN_AI_OS v323.0.1
+name: CI — Verify ATILLAYALCIN_AI_OS v324.0.0
 
 on:
   push:
@@ -38,6 +38,8 @@ jobs:
           python scripts/memory_compact.py --self-test
           python scripts/pii_guardrail.py --self-test
           python scripts/pii_pretool_hook.py --self-test
+          python scripts/eval_runner.py --self-test
+          python scripts/trace_audit.py --self-test
 
       - name: Syntax-check & run built-in Node CLI tests
         run: |

@@ -9,9 +9,9 @@ import { fileURLToPath } from 'node:url';
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const CLI = path.resolve(__dirname, '..', 'bin', 'cli.mjs');
 
-test('CLI version prints v323.0.1', () => {
+test('CLI version prints v324.0.0', () => {
   const out = execFileSync(process.execPath, [CLI, 'version'], { encoding: 'utf8' });
-  assert.match(out, /323\.0\.1/);
+  assert.match(out, /324\.0\.0/);
 });
 
 test('CLI install (--copy), check, doctor (--offline), and uninstall lifecycle', () => {
@@ -26,15 +26,15 @@ test('CLI install (--copy), check, doctor (--offline), and uninstall lifecycle',
     assert.ok(fs.existsSync(path.join(tmpDir, 'team.yaml')));
 
     const checkOut = execFileSync(process.execPath, [CLI, 'check', '--target', tmpDir], { encoding: 'utf8' });
-    assert.match(checkOut, /Verified all 44 managed items/);
+    assert.match(checkOut, /Verified all 49 managed items/);
 
     const doctorOut = execFileSync(process.execPath, [CLI, 'doctor', '--offline', '--target', tmpDir], { encoding: 'utf8' });
-    assert.match(doctorOut, /ATILLAYALCIN_AI_OS v323\.0\.1 Diagnostics/);
+    assert.match(doctorOut, /ATILLAYALCIN_AI_OS v324\.0\.0 Diagnostics/);
     assert.match(doctorOut, /Critic Pin/);
     assert.match(doctorOut, /Ollama\s+: skipped \(--offline\)/);
 
     const uninstallOut = execFileSync(process.execPath, [CLI, 'uninstall', '--target', tmpDir], { encoding: 'utf8' });
-    assert.match(uninstallOut, /Removed 44 ATILLAYALCIN_AI_OS items/);
+    assert.match(uninstallOut, /Removed 49 ATILLAYALCIN_AI_OS items/);
     assert.ok(!fs.existsSync(path.join(tmpDir, 'agents', 'orchestrator.md')));
   } finally {
     fs.rmSync(tmpDir, { recursive: true, force: true });
@@ -75,4 +75,12 @@ test('CLI init-ollama configures Thinking limits, preserves MCP servers, and pin
   } finally {
     fs.rmSync(tmpDir, { recursive: true, force: true });
   }
+});
+
+test('CLI eval --self-test and trace-audit --self-test pass offline', () => {
+  const evalOut = execFileSync(process.execPath, [CLI, 'eval', '--self-test'], { encoding: 'utf8' });
+  assert.match(evalOut, /eval_runner\.py self-test passed/);
+
+  const traceOut = execFileSync(process.execPath, [CLI, 'trace-audit', '--self-test'], { encoding: 'utf8' });
+  assert.match(traceOut, /trace_audit\.py self-test passed/);
 });
