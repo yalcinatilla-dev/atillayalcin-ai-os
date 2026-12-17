@@ -11,7 +11,7 @@ const CLI = path.resolve(__dirname, '..', 'bin', 'cli.mjs');
 
 test('CLI version prints v324.0.1', () => {
   const out = execFileSync(process.execPath, [CLI, 'version'], { encoding: 'utf8' });
-  assert.match(out, /324\.0\.0/);
+  assert.match(out, /324\.0\.1/);
 });
 
 test('CLI install (--copy), check, doctor (--offline), and uninstall lifecycle', () => {
@@ -29,7 +29,7 @@ test('CLI install (--copy), check, doctor (--offline), and uninstall lifecycle',
     assert.match(checkOut, /Verified all 49 managed items/);
 
     const doctorOut = execFileSync(process.execPath, [CLI, 'doctor', '--offline', '--target', tmpDir], { encoding: 'utf8' });
-    assert.match(doctorOut, /ATILLAYALCIN_AI_OS v324\.0\.0 Diagnostics/);
+    assert.match(doctorOut, /ATILLAYALCIN_AI_OS v324\.0\.1 Diagnostics/);
     assert.match(doctorOut, /Critic Pin/);
     assert.match(doctorOut, /Ollama\s+: skipped \(--offline\)/);
 
