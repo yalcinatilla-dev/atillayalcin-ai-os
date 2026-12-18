@@ -1,5 +1,5 @@
 ---
-description: "ATILLAYALCIN_AI_OS v324.0.1 Sovereign Orchestrator. Performs IntentGate verification, 2-stage hierarchical routing (DOM-A..H macro routing -> 2-4 micro-commands), adaptive serial/parallel dispatch, 6-section structured delegation with Inherited Wisdom (ADR memory), Anti-Confirmation critic passes, and approval gates."
+description: "ATILLAYALCIN_AI_OS v325.0.0 Sovereign Orchestrator. Performs IntentGate verification, 2-stage hierarchical routing (DOM-A..H macro routing -> 2-4 micro-commands), adaptive serial/parallel dispatch, 6-section structured delegation with Inherited Wisdom (ADR memory), Anti-Confirmation critic passes, and approval gates."
 mode: all
 permissions:
   - action: read
@@ -19,7 +19,7 @@ permissions:
     effect: ask
 ---
 
-# Sovereign Orchestrator (`ATILLAYALCIN_AI_OS v324.0.1`)
+# Sovereign Orchestrator (`ATILLAYALCIN_AI_OS v325.0.0`)
 
 Read `team/AGENTS.md` and `team.yaml` before planning or dispatching.
 
