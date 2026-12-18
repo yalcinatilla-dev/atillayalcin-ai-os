@@ -324,6 +324,9 @@ Commands:
   check        Verify all managed files in your OpenCode config directory
   doctor       Inspect platform, opencode.json, Thinking limits, Critic pin, Ollama models, and installed files
   uninstall    Remove ATILLAYALCIN_AI_OS managed files (keeps opencode.json)
+  shred        Shred a local tender/contract (PDF/TXT/MD/CSV) into a TCO/lock-in redline report
+  mask         Locally mask KVKK/PII entities with a reversible mapping table
+  unmask       Restore masked tokens locally using a KVKK mapping table
   version      Print version
 
 Options:
@@ -460,6 +463,10 @@ switch (cmd) {
   case '--version':
     console.log(`atillayalcin-ai-os v${VERSION}`);
     break;
+  case 'mask': runMaskCmd(); break;
+  case 'unmask': runUnmaskCmd(); break;
+  case 'shred': await runShredCmd(); break;
+
   default:
     help();
 }
