@@ -52,15 +52,18 @@ npx atillayalcin-ai-os unmask teklif.redlined.txt --map teklif.map.json --out te
 - Corporate email addresses and Turkish/international phone numbers
 - Company legal names (`A.Ş.`, `Ltd. Şti.`, `Inc.`, `GmbH`) and IPv4 endpoints
 
-## 3. Verified Local Cross-Model Benchmark (RTX 5070 Ti 16GB)
+## 3. Verified 6-Model Local Arena Benchmark (RTX 5070 Ti 16GB)
 
-Evaluated across 6 adversarial enterprise decision cases (`--no-think --num-predict 768`):
+Evaluated across 6 adversarial enterprise decision cases (`--no-think --num-predict 768 --timeout 300`, raw JSON in `examples/evals/arena-rtx5070ti-v325-6models.json`):
 
-| Model Role | Model | Pass Rate | Avg Latency | Throughput |
-| :--- | :--- | :--- | :--- | :--- |
-| **Orchestrator** | `HauhauCS/Qwen3.5-9B-Uncensored-Aggressive:Q4_K_M` | **5/6 (83%)** | 10.78s | 67.4 tok/s |
-| **Cross-Model Critic** | `gemma4:12b` | **5/6 (83%)** | 12.41s | 44.9 tok/s (`0.37s` fake-critic catch) |
-| **Combined Dual-Model** | **Orchestrator + Critic** | **6/6 (100%)** | — | Zero cloud egress |
+| Model | Size | Pass Rate | Avg Latency | Throughput | Key Takeaway |
+| :--- | :---: | :---: | :---: | :---: | :--- |
+| **`qwen3.5:9b`** | 6.6 GB | **6/6 (100%)** | **9.20s** | **63.9 tok/s** | Default Orchestrator; caught fake critic in `0.22s` |
+| **`gemma4:26b` (MoE)** | 18 GB | 5/6 (83%) | 20.59s | **47.6 tok/s** | Sparse MoE beats dense `gemma4:12b` on 16GB VRAM |
+| **`gemma4:12b`** | 7.6 GB | 5/6 (83%) | 19.74s | 40.4 tok/s | Pinned Cross-Model Critic (`0.39s` fake-critic catch) |
+| **`Qwen3.5-9B-Uncensored` (Q4_K_M)** | 6.5 GB | 5/6 (83%) | 21.75s | 59.8 tok/s | Strong general throughput; failed `case-03` |
+| **`qwen3.8:latest` (Dense)** | 17 GB | 5/6 (83%) | 76.45s | **7.0 tok/s** | Dense spillover to system RAM (`6.8x` slower than `gemma4:26b`) |
+| **`deepseek-r1:8b`** | 5.2 GB | 1/6 (17%) | 14.69s | 65.1 tok/s | Missed structured enterprise markers under `--no-think` |
 
 ## 4. Interactive Browser Labs
 

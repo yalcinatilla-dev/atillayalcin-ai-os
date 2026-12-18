@@ -24,7 +24,7 @@ features:
   - title: Reversible Local KVKK Masker
     details: Anonymize TCKN, VKN, IBAN, phone, email, and legal entity names on-device with mask/unmask before any LLM touches your contract.
   - title: 6/6 (100%) Cross-Model Critic
-    details: Verified on RTX 5070 Ti (16GB VRAM) — Qwen3.5-9B + gemma4:12b achieves 6/6 adversarial coverage and catches fake approvals in 0.37s.
+    details: 6-Model RTX 5070 Ti (16GB) Arena — qwen3.5:9b hit 6/6 (100% @ 9.20s, 63.9 tok/s); gemma4:26b MoE ran at 47.6 tok/s (6.8x faster than dense 17GB); gemma4:12b pinned as Cross-Model Critic.
   - title: 0 Dependencies • MIT • 3-OS CI
     details: Pure Node.js ESM package (atillayalcin-ai-os@325.0.0) tested on Windows, macOS, and Linux with zero third-party runtime dependencies.
   - title: Interactive 3D Twin & TCO Lab
