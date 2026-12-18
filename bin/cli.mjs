@@ -5,10 +5,13 @@ import { spawnSync } from 'node:child_process';
 import os from 'node:os';
 import { fileURLToPath } from 'node:url';
 
+import { maskText, unmaskText } from '../lib/kvkk-masker.mjs';
+import { shredFile } from '../lib/shredder.mjs';
+
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const PKG_ROOT = path.resolve(__dirname, '..');
-const VERSION = '324.0.1';
+const VERSION = '325.0.0';
 
 const args = process.argv.slice(2);
 const cmd = args[0] || 'help';
@@ -350,6 +353,98 @@ function runPythonScript(scriptRel, passthroughArgs) {
   }
   console.error('Error: Python 3 is required to run ' + scriptRel + '.');
   process.exit(1);
+}
+
+
+function getV325FlagValue(flagName) {
+  const idx = process.argv.indexOf(flagName);
+  if (idx !== -1 && process.argv[idx + 1] && !process.argv[idx + 1].startsWith('--')) {
+    return process.argv[idx + 1];
+  }
+  return null;
+}
+
+function runMaskCmd() {
+  const inputFile = process.argv[3];
+  if (!inputFile || inputFile.startsWith('--')) {
+    console.error('[ERROR] Kullanim: npx atillayalcin-ai-os mask <dosya> [--out <cikti>] [--map <tablo.json>] [--custom "A,B"]');
+    process.exit(1);
+  }
+  const absIn = path.resolve(inputFile);
+  if (!fs.existsSync(absIn)) {
+    console.error(`[ERROR] Dosya bulunamadi: ${absIn}`);
+    process.exit(1);
+  }
+  const customRaw = getV325FlagValue('--custom') || '';
+  const customTerms = customRaw ? customRaw.split(',').map((s) => s.trim()).filter(Boolean) : [];
+  const raw = fs.readFileSync(absIn, 'utf8');
+  const { maskedText, map, stats } = maskText(raw, { customTerms });
+
+  const outFile = path.resolve(getV325FlagValue('--out') || `${absIn}.masked.txt`);
+  const mapFile = path.resolve(getV325FlagValue('--map') || `${absIn}.kvkk-map.json`);
+  fs.writeFileSync(outFile, maskedText, 'utf8');
+  fs.writeFileSync(mapFile, JSON.stringify(map, null, 2), 'utf8');
+
+  console.log(`[OK] KVKK Maskeleme tamamlandi (0 bayt dis cikis)`);
+  console.log(`  Maskelenen Alan : ${stats.totalMasked}`);
+  console.log(`  Maskeli Dosya   : ${outFile}`);
+  console.log(`  Eslestirme Map  : ${mapFile} (Yalnizca yerelde saklayin)`);
+}
+
+function runUnmaskCmd() {
+  const inputFile = process.argv[3];
+  const mapArg = getV325FlagValue('--map');
+  if (!inputFile || inputFile.startsWith('--') || !mapArg) {
+    console.error('[ERROR] Kullanim: npx atillayalcin-ai-os unmask <maskeli_dosya> --map <tablo.json> [--out <cikti>]');
+    process.exit(1);
+  }
+  const absIn = path.resolve(inputFile);
+  const absMap = path.resolve(mapArg);
+  if (!fs.existsSync(absIn) || !fs.existsSync(absMap)) {
+    console.error('[ERROR] Girdi dosyasi veya eslestirme tablosu bulunamadi.');
+    process.exit(1);
+  }
+  const masked = fs.readFileSync(absIn, 'utf8');
+  const map = JSON.parse(fs.readFileSync(absMap, 'utf8'));
+  const restored = unmaskText(masked, map);
+  const outFile = path.resolve(getV325FlagValue('--out') || `${absIn}.unmasked.txt`);
+  fs.writeFileSync(outFile, restored, 'utf8');
+  console.log(`[OK] Desifre tamamlandi -> ${outFile}`);
+}
+
+async function runShredCmd() {
+  const inputFile = process.argv[3];
+  if (!inputFile || inputFile.startsWith('--')) {
+    console.error('[ERROR] Kullanim: npx atillayalcin-ai-os shred <teklif.pdf|txt|md|csv> [--mask] [--ollama] [--model qwen3.5:9b] [--critic gemma4:12b]');
+    process.exit(1);
+  }
+  const absIn = path.resolve(inputFile);
+  if (!fs.existsSync(absIn)) {
+    console.error(`[ERROR] Dosya bulunamadi: ${absIn}`);
+    process.exit(1);
+  }
+  const doMask = process.argv.includes('--mask');
+  const doOllama = process.argv.includes('--ollama');
+  const model = getV325FlagValue('--model') || 'qwen3.5:9b';
+  const critic = getV325FlagValue('--critic') || null;
+  const customRaw = getV325FlagValue('--custom') || '';
+  const customTerms = customRaw ? customRaw.split(',').map((s) => s.trim()).filter(Boolean) : [];
+
+  const result = await shredFile(absIn, { mask: doMask, ollama: doOllama, model, critic, customTerms });
+  const outFile = path.resolve(getV325FlagValue('--out') || `${absIn}.redline.md`);
+  fs.writeFileSync(outFile, result.reportMd, 'utf8');
+
+  if (doMask && result.maskResult) {
+    const mapFile = path.resolve(getV325FlagValue('--map') || `${absIn}.kvkk-map.json`);
+    fs.writeFileSync(mapFile, JSON.stringify(result.maskResult.map, null, 2), 'utf8');
+    console.log(`[KVKK] ${result.maskResult.stats.totalMasked} hassas alan maskelendi -> ${mapFile}`);
+  }
+
+  console.log(`[OK] ATILLAYALCIN_AI_OS Shred Tamamlandi (0 bayt bulut cikisi)`);
+  console.log(`  Risk Skoru : ${result.analysis.riskScore}/100 (${result.analysis.severity})`);
+  console.log(`  Tuzaklar   : ${result.analysis.findings.length} adet tespit edildi`);
+  console.log(`  ADR Muhru  : adr-${result.analysis.adrHash}`);
+  console.log(`  Rapor      : ${outFile}`);
 }
 
 switch (cmd) {

@@ -1,4 +1,4 @@
-# ATILLAYALCIN_AI_OS v324.0.1 — OpenCode 2.x Multi-Agent Operating System
+# ATILLAYALCIN_AI_OS v325.0.0 — OpenCode 2.x Multi-Agent Operating System
 
 [![OpenCode 2.x](https://img.shields.io/badge/OpenCode-2.x%20Native-00d2ff?style=flat-square)](https://opencode.ai)
 [![Agents](https://img.shields.io/badge/Agents-10%20Live%20Specialists-10b981?style=flat-square)](#architecture)
@@ -7,7 +7,7 @@
 
 > **88 Cognitive Circuits (S1–S88) → 8 Operational Domains (DOM-A…DOM-H) → 10 Live OpenCode 2.x Agents + Zero-Trust Local Execution.**
 
-**ATILLAYALCIN_AI_OS v324.0.1** turns [OpenCode 2.x](https://opencode.ai) into a disciplined, local-first multi-agent engineering, procurement, strategy, and governance team. Designed by [Atilla Yalçın](https://www.atillayalcin.ai) from 30 years of enterprise IT, BoM/TCO engineering, and strategic decision-making — running **100% locally on Ollama** with zero cloud data exfiltration, or with any OpenCode-compatible provider.
+**ATILLAYALCIN_AI_OS v325.0.0** turns [OpenCode 2.x](https://opencode.ai) into a disciplined, local-first multi-agent engineering, procurement, strategy, and governance team. Designed by [Atilla Yalçın](https://www.atillayalcin.ai) from 30 years of enterprise IT, BoM/TCO engineering, and strategic decision-making — running **100% locally on Ollama** with zero cloud data exfiltration, or with any OpenCode-compatible provider.
 
 ---
 
@@ -103,6 +103,20 @@ node bin/cli.mjs doctor
 
 ---
 
+### Zero-Exfiltration CLI Shredder & KVKK Masking (v325.0.0)
+
+```bash
+# Shred a tender/contract locally with reversible KVKK masking (0 cloud bytes)
+npx atillayalcin-ai-os shred teklif.pdf --mask
+
+# Optional: run local Ollama + Cross-Model Critic on masked text only
+npx atillayalcin-ai-os shred teklif.pdf --mask --ollama --model qwen3.5:9b --critic gemma4:12b
+
+# Standalone reversible KVKK mask / unmask
+npx atillayalcin-ai-os mask sozlesme.txt --custom "Proje Atlas"
+npx atillayalcin-ai-os unmask ai-cevabi.txt --map sozlesme.txt.kvkk-map.json
+```
+
 ## Core Slash Commands (22 Included)
 
 - **Strategy & Procurement:** `/bom`, `/tco`, `/rfp-shred`, `/meddpicc`, `/batna-matrix`, `/tradeoff`
@@ -132,7 +146,7 @@ node --check bin/cli.mjs
 - **Product Hunt:** [@yalcinatilla_dev](https://www.producthunt.com/@yalcinatilla_dev)
 - **License:** [MIT](LICENSE)
 
-## What's New in v324.0.1
+## What's New in v325.0.0
 
 - **Single-Command `/full-audit`**: Runs `IntentGate -> Inherited Wisdom (ADR) -> Parallel DOM-B/E -> Cross-Model Critic -> /adr-log` in one macro.
 - **6-Section Structured Delegation**: `orchestrator.md` automatically injects `.team/decisions/ADR-*.md` context into subagents for local 9B?12B reliability.

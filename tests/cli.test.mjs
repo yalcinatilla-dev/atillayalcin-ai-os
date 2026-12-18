@@ -9,9 +9,9 @@ import { fileURLToPath } from 'node:url';
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const CLI = path.resolve(__dirname, '..', 'bin', 'cli.mjs');
 
-test('CLI version prints v324.0.1', () => {
+test('CLI version prints v325.0.0', () => {
   const out = execFileSync(process.execPath, [CLI, 'version'], { encoding: 'utf8' });
-  assert.match(out, /324\.0\.1/);
+  assert.match(out, /325\.0\.0/);
 });
 
 test('CLI install (--copy), check, doctor (--offline), and uninstall lifecycle', () => {
@@ -29,7 +29,7 @@ test('CLI install (--copy), check, doctor (--offline), and uninstall lifecycle',
     assert.match(checkOut, /Verified all 49 managed items/);
 
     const doctorOut = execFileSync(process.execPath, [CLI, 'doctor', '--offline', '--target', tmpDir], { encoding: 'utf8' });
-    assert.match(doctorOut, /ATILLAYALCIN_AI_OS v324\.0\.1 Diagnostics/);
+    assert.match(doctorOut, /ATILLAYALCIN_AI_OS v325\.0\.0 Diagnostics/);
     assert.match(doctorOut, /Critic Pin/);
     assert.match(doctorOut, /Ollama\s+: skipped \(--offline\)/);
 
@@ -83,4 +83,54 @@ test('CLI eval --self-test and trace-audit --self-test pass offline', () => {
 
   const traceOut = execFileSync(process.execPath, [CLI, 'trace-audit', '--self-test'], { encoding: 'utf8' });
   assert.match(traceOut, /trace_audit\.py self-test passed/);
+});
+
+test('CLI mask and unmask roundtrip restores Turkish KVKK PII locally', () => {
+  const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'aios-kvkk-'));
+  try {
+    const samplePath = path.join(tmpDir, 'teklif.txt');
+    const original = 'Tedarikci: Anadolu Veri Bilisim A.S. VKN: 1234567890 IBAN: TR33 0006 1005 1978 6457 8413 26 TCKN: 24681357910 E-posta: test@anadolu.com.tr';
+    fs.writeFileSync(samplePath, original, 'utf8');
+
+    const maskOut = execFileSync(process.execPath, [CLI, 'mask', samplePath], { encoding: 'utf8' });
+    assert.match(maskOut, /KVKK Maskeleme tamamlandi/);
+
+    const maskedPath = `${samplePath}.masked.txt`;
+    const mapPath = `${samplePath}.kvkk-map.json`;
+    const maskedContent = fs.readFileSync(maskedPath, 'utf8');
+    assert.doesNotMatch(maskedContent, /24681357910/);
+    assert.doesNotMatch(maskedContent, /TR33 0006/);
+    assert.match(maskedContent, /\[IBAN_1\]/);
+    assert.match(maskedContent, /\[TCKN_1\]/);
+
+    const unmaskOut = execFileSync(process.execPath, [CLI, 'unmask', maskedPath, '--map', mapPath], { encoding: 'utf8' });
+    assert.match(unmaskOut, /Desifre tamamlandi/);
+    const restored = fs.readFileSync(`${maskedPath}.unmasked.txt`, 'utf8');
+    assert.equal(restored, original);
+  } finally {
+    fs.rmSync(tmpDir, { recursive: true, force: true });
+  }
+});
+
+test('CLI shred --mask generates deterministic TCO redline report with ADR seal', () => {
+  const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'aios-shred-'));
+  try {
+    const rfpPath = path.join(tmpDir, 'ihale.txt');
+    fs.writeFileSync(
+      rfpPath,
+      'Tedarikci: Bulut Sistemleri A.S. IBAN: TR33 0006 1005 1978 6457 8413 26\n' +
+      'Yillik $320,000, yillik %15 artis, 90 gun once bildirilmezse otomatik yenileme, 2.5x asim carpan ve ozel format egress cikis ucreti.',
+      'utf8'
+    );
+    const out = execFileSync(process.execPath, [CLI, 'shred', rfpPath, '--mask'], { encoding: 'utf8' });
+    assert.match(out, /Shred Tamamlandi/);
+    assert.match(out, /ADR Muhru\s*:\s*adr-[a-f0-9]{16}/);
+
+    const report = fs.readFileSync(`${rfpPath}.redline.md`, 'utf8');
+    assert.match(report, /T02-AUTORENEW/);
+    assert.match(report, /T03-LOCKIN/);
+    assert.match(report, /KVKK Maskeleme/);
+  } finally {
+    fs.rmSync(tmpDir, { recursive: true, force: true });
+  }
 });

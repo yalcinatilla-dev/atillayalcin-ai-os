@@ -2,6 +2,13 @@
 
 All notable changes to **ATILLAYALCIN_AI_OS** are documented in this file.
 
+## [325.0.0] - 2026-12-18
+
+### Added
+- **Zero-Exfiltration Tender & Contract Shredder (`npx atillayalcin-ai-os shred <file>`)**: Extracts text locally from PDF, TXT, MD, and CSV files with 0 npm dependencies, detects 8 enterprise TCO/lock-in traps, seals outputs with a SHA-256 ADR hash, and optionally runs local Ollama + Cross-Model Critic (`--ollama --critic gemma4:12b`).
+- **Reversible Local KVKK / PII Masking (`mask` & `unmask` + `shred --mask`)**: Masks IBAN, TCKN, VKN/Mersis, emails, phones, cards, Turkish corporate entities, and custom terms into consistent local tokens (`[IBAN_1]`, `[KURUM_1]`) with a strictly local JSON mapping table.
+- Added cross-platform unit tests for `mask`, `unmask`, and `shred --mask`.
+
 ## [324.0.1] - 2026-12-17
 
 ### Fixed & Improved
