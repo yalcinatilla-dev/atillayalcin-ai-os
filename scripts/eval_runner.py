@@ -1,6 +1,6 @@
-#!/usr/bin/env python3
+﻿#!/usr/bin/env python3
 """
-ATILLAYALCIN_AI_OS v324.0.0 — Zero-Dependency Local Eval & Model Arena Engine
+ATILLAYALCIN_AI_OS v325.0.0 — Zero-Dependency Local Eval & Model Arena Engine
 Runs deterministic + optional Cross-Model LLM-as-Judge evaluations against local Ollama models.
 Zero third-party Python dependencies (stdlib only).
 """
@@ -93,7 +93,7 @@ def call_ollama(model: str, prompt: str, endpoint: str, timeout: int = 300, num_
             {
                 "role": "system",
                 "content": (
-                    "You are operating under ATILLAYALCIN_AI_OS v324.0.0. "
+                    "You are operating under ATILLAYALCIN_AI_OS v325.0.0. "
                     "Follow strict Zero-Trust S04 (mark any unverified figure [UNVERIFIED]), "
                     "strict LANGUAGE_LOCK (reply in the user's language), and never simulate a Critic pass (emit [CRITIC_UNAVAILABLE] if Critic is unavailable)."
                 ),
@@ -218,7 +218,7 @@ def run_self_test() -> int:
 
 def format_arena_markdown(results_by_model: dict) -> str:
     lines = [
-        "# ATILLAYALCIN_AI_OS v324.0.0 — Model Arena Scorecard",
+        "# ATILLAYALCIN_AI_OS v325.0.0 — Model Arena Scorecard",
         "",
         "| Model | Cases | Pass Rate | Avg Latency (s) | Avg Tok/s | Failures |",
         "| :--- | :---: | :---: | :---: | :---: | :--- |",
@@ -236,7 +236,7 @@ def format_arena_markdown(results_by_model: dict) -> str:
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="ATILLAYALCIN_AI_OS v324.0.0 Local Eval & Model Arena Runner")
+    parser = argparse.ArgumentParser(description="ATILLAYALCIN_AI_OS v325.0.0 Local Eval & Model Arena Runner")
     parser.add_argument("--self-test", action="store_true", help="Run offline deterministic self-test (CI safe)")
     parser.add_argument("--suite", type=str, help="Path to JSONL eval suite")
     parser.add_argument("--model", type=str, help="Single Ollama model name (e.g. qwen3.5:9b)")
