@@ -1,17 +1,19 @@
 {
   "name": "atillayalcin-ai-os",
-  "version": "325.0.0",
-  "description": "ATILLAYALCIN_AI_OS v323.0.1 — Local-First Multi-Agent Operating System for OpenCode 2.x (10 Agents, 8 Domains, 22 Commands, Adaptive Dispatch, init-ollama, Cross-Model Critic, PreToolUse PII Hook, Field Replay Benchmarks)",
+  "version": "400.0.0",
+  "description": "ATILLAYALCIN_AI_OS v400.0.0 — Autonomous & Verifiable Local-First Multi-Agent OS (OpenCode 2.x + Antigravity Bridge, Dynamic Context Graph, Deterministic Trust & Decay Engine, Tier-0/1/2 Privacy & TCO Router, Local Drive Knowledge Pool)",
   "type": "module",
   "bin": {
     "atillayalcin-ai-os": "bin/cli.mjs"
   },
   "files": [
     "CHANGELOG.md",
+    "GEMINI.md",
     "LICENSE",
     "README.md",
     "SECURITY.md",
     "THIRD_PARTY_NOTICES.md",
+    "adr/",
     "agents/",
     "bin/",
     "commands/",
@@ -19,11 +21,12 @@
     "examples/",
     "install.ps1",
     "install.sh",
+    "lib/",
+    "policies/",
     "scripts/",
     "skills/",
     "team.yaml",
-    "team/",
-    "lib"
+    "team/"
   ],
   "scripts": {
     "test": "node --test tests/*.test.mjs",
@@ -38,7 +41,8 @@
     "init:ollama": "node bin/cli.mjs init-ollama",
     "pii:hook-test": "python3 scripts/pii_pretool_hook.py --self-test",
     "eval:self-test": "python scripts/eval_runner.py --self-test",
-    "trace:self-test": "python scripts/trace_audit.py --self-test"
+    "trace:self-test": "python scripts/trace_audit.py --self-test",
+    "guardrail:self-test": "python scripts/guardrail_engine.py --self-test"
   },
   "keywords": [
     "opencode",

@@ -9,9 +9,9 @@ import { fileURLToPath } from 'node:url';
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const CLI = path.resolve(__dirname, '..', 'bin', 'cli.mjs');
 
-test('CLI version prints v325.0.0', () => {
+test('CLI version prints v400.0.0', () => {
   const out = execFileSync(process.execPath, [CLI, 'version'], { encoding: 'utf8' });
-  assert.match(out, /325\.0\.0/);
+  assert.match(out, /400\.0\.0/);
 });
 
 test('CLI install (--copy), check, doctor (--offline), and uninstall lifecycle', () => {
@@ -22,19 +22,21 @@ test('CLI install (--copy), check, doctor (--offline), and uninstall lifecycle',
     assert.ok(fs.existsSync(path.join(tmpDir, 'agents', 'orchestrator.md')));
     assert.ok(fs.existsSync(path.join(tmpDir, 'agents', 'critic.md')));
     assert.ok(fs.existsSync(path.join(tmpDir, 'commands', 'full-audit.md')));
+    assert.ok(fs.existsSync(path.join(tmpDir, 'commands', 'kb-search.md')));
     assert.ok(fs.existsSync(path.join(tmpDir, 'commands', 'memory-compact.md')));
     assert.ok(fs.existsSync(path.join(tmpDir, 'team.yaml')));
 
     const checkOut = execFileSync(process.execPath, [CLI, 'check', '--target', tmpDir], { encoding: 'utf8' });
-    assert.match(checkOut, /Verified all 49 managed items/);
+    assert.match(checkOut, /Verified all 50 managed items/);
 
     const doctorOut = execFileSync(process.execPath, [CLI, 'doctor', '--offline', '--target', tmpDir], { encoding: 'utf8' });
-    assert.match(doctorOut, /ATILLAYALCIN_AI_OS v325\.0\.0 Diagnostics/);
+    assert.match(doctorOut, /ATILLAYALCIN_AI_OS v400\.0\.0 Diagnostics/);
     assert.match(doctorOut, /Critic Pin/);
+    assert.match(doctorOut, /KnowledgePool/);
     assert.match(doctorOut, /Ollama\s+: skipped \(--offline\)/);
 
     const uninstallOut = execFileSync(process.execPath, [CLI, 'uninstall', '--target', tmpDir], { encoding: 'utf8' });
-    assert.match(uninstallOut, /Removed 49 ATILLAYALCIN_AI_OS items/);
+    assert.match(uninstallOut, /Removed 50 ATILLAYALCIN_AI_OS items/);
     assert.ok(!fs.existsSync(path.join(tmpDir, 'agents', 'orchestrator.md')));
   } finally {
     fs.rmSync(tmpDir, { recursive: true, force: true });

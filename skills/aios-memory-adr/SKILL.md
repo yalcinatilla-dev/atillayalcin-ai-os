@@ -29,3 +29,13 @@ python3 <config-root>/skills/aios-memory-adr/run_state.py record-adr --topic "Ko
 - **Reddedilen Alternatifler & Sebebi:** Elenen seçenekler.
 - **Açık Riskler / Sonraki Adım:** İzlenmesi gereken kritik eşik.
 ```
+
+## Harici Bilgi Havuzu (Google Drive Gemini Arşivi — Local-First)
+Proje içi `.team/` belleğine ek olarak, kullanıcının Google Drive Masaüstü ile senkronize edilen tam Gemini sohbet arşivi (`00 - Gemini Tum Sohbetler Indeksi.md` + `Sohbet_Arsivi/`) sıfır bulut çıkışı ile yerel CLI üzerinden sorgulanabilir:
+- **Varsayılan Dizin:** `G:\Drive'ım\Gemini` (veya ortam değişkeni `AIOS_KB_PATH` / `--kb <dizin>`).
+- **Komutlar:**
+  - `npx atillayalcin-ai-os kb status` — İndeks ve arşiv sağlığını doğrular.
+  - `npx atillayalcin-ai-os kb search "<sorgu>" --limit 8 [--mask]` — Türkçe karakter duyarlı tam metin + başlık araması yapar.
+  - `npx atillayalcin-ai-os kb read <8-karakter-ID> --tail 10 [--mask]` — Seçilen sohbetin son turlarını okur.
+  - `npx atillayalcin-ai-os kb list --limit 20 --sort turns` — Arşivdeki sohbetleri listeler.
+- **KVKK & Konu İzolasyonu Kuralı:** Bulut LLM'ler aktifken `--mask` zorunludur (`lib/kvkk-masker.mjs` ile TCKN, IBAN, e-posta, telefon ve kurum adları maskelenir). Yerel Ollama (`qwen3.5:9b`, `gemma4:12b`) üzerinde ham okuma yapılabilir. Yalnızca aktif görevle doğrudan örtüşen kayıtlar `INHERITED_WISDOM` olarak aktarılır.

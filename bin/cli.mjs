@@ -7,11 +7,15 @@ import { fileURLToPath } from 'node:url';
 
 import { maskText, unmaskText } from '../lib/kvkk-masker.mjs';
 import { shredFile } from '../lib/shredder.mjs';
+import { getKbStatus, listKbChats, searchKbAsync, readKbChat } from '../lib/knowledge-pool.mjs';
+import { installAntigravity, checkAntigravity, uninstallAntigravity } from '../lib/antigravity-bridge.mjs';
+import { routeTask } from '../lib/model-router.mjs';
+import { recordDecisionChain, queryContextGraph, loadGraph } from '../lib/context-graph.mjs';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const PKG_ROOT = path.resolve(__dirname, '..');
-const VERSION = '325.0.0';
+const VERSION = '400.0.0';
 
 const args = process.argv.slice(2);
 const cmd = args[0] || 'help';
@@ -94,7 +98,7 @@ function install() {
   console.log('Next step (recommended for Ollama Thinking models + Cross-Model Critic):');
   console.log('  npx atillayalcin-ai-os init-ollama --pin-critic');
   console.log('');
-  console.log('Restart OpenCode Desktop / CLI to load all 10 agents and 27 slash commands (including /full-audit).');
+  console.log('Restart OpenCode Desktop / CLI to load all 10 agents and 28 slash commands (including /full-audit and /kb-search).');
 }
 
 function initOllama() {
@@ -308,6 +312,8 @@ async function doctor() {
   }
 
   checkCriticPin();
+  checkKnowledgePool();
+  checkAntigravityStatus();
   await checkOllama();
   check();
 }
@@ -319,15 +325,22 @@ Usage:
   npx atillayalcin-ai-os <command> [options]
 
 Commands:
-  install      Install 10 agents, 10 skills, 22 commands, team.yaml, and team/AGENTS.md
-  init-ollama  Safely configure Ollama Thinking limits (32k/16k) in opencode.json (+ optional --pin-critic)
-  check        Verify all managed files in your OpenCode config directory
-  doctor       Inspect platform, opencode.json, Thinking limits, Critic pin, Ollama models, and installed files
-  uninstall    Remove ATILLAYALCIN_AI_OS managed files (keeps opencode.json)
-  shred        Shred a local tender/contract (PDF/TXT/MD/CSV) into a TCO/lock-in redline report
-  mask         Locally mask KVKK/PII entities with a reversible mapping table
-  unmask       Restore masked tokens locally using a KVKK mapping table
-  version      Print version
+  install               Install 10 agents, 10 skills, 28 commands, team.yaml, and team/AGENTS.md (OpenCode)
+  install-antigravity   Install Sovereign Kernel rule + 38 Agent Skills into Google Antigravity (~/.gemini/config or --workspace)
+  check-antigravity     Verify ATILLAYALCIN_AI_OS Antigravity installation
+  uninstall-antigravity Remove ATILLAYALCIN_AI_OS rule & aios-* skills from Antigravity (keeps user files)
+  init-ollama           Safely configure Ollama Thinking limits (32k/16k) in opencode.json (+ optional --pin-critic)
+  check                 Verify all managed files in your OpenCode config directory
+  doctor                Inspect platform, opencode.json, Thinking limits, Critic pin, Knowledge Pool, Antigravity, Ollama, and files
+  uninstall             Remove ATILLAYALCIN_AI_OS managed files (keeps opencode.json)
+  kb                    Query local Google Drive Gemini Knowledge Pool (status | list | search | read)
+  route                 Dynamic Tier-0/1/2 Privacy & TCO Model Router (policies/routing_matrix.yaml)
+  trust                 Deterministic Trust & 30-Day Decay Engine (scripts/guardrail_engine.py)
+  graph                 Dual Memory & Dynamic Context Graph (status | record | query)
+  shred                 Shred a local tender/contract (PDF/TXT/MD/CSV) into a TCO/lock-in redline report
+  mask                  Locally mask KVKK/PII entities with a reversible mapping table
+  unmask                Restore masked tokens locally using a KVKK mapping table
+  version               Print version
 
 Options:
   --copy              Copy files instead of symlinking (default on Windows)
@@ -450,19 +463,288 @@ async function runShredCmd() {
   console.log(`  Rapor      : ${outFile}`);
 }
 
+function checkKnowledgePool() {
+  const status = getKbStatus(getV325FlagValue('--kb'));
+  if (status.ready) {
+    console.log(`  KnowledgePool : [OK] ${status.root} (${status.indexedCount} indexed, ${status.archiveFileCount} archive files, ${status.totalSizeMB} MB)`);
+  } else {
+    console.log(`  KnowledgePool : [INFO] not mounted at ${status.root} (set AIOS_KB_PATH or --kb <dir>)`);
+  }
+}
+
+async function runKbCmd() {
+  const sub = args[1] || 'status';
+  const kbPath = getV325FlagValue('--kb');
+  const asJson = args.includes('--json');
+  const doMask = args.includes('--mask');
+  const titleOnly = args.includes('--title-only');
+  const limit = Number.parseInt(getV325FlagValue('--limit') || '10', 10) || 10;
+  const tail = Number.parseInt(getV325FlagValue('--tail') || '0', 10) || 0;
+  const maxChars = Number.parseInt(getV325FlagValue('--max-chars') || '24000', 10) || 24000;
+  const sort = getV325FlagValue('--sort') || 'recent';
+  const customRaw = getV325FlagValue('--custom') || '';
+  const customTerms = customRaw ? customRaw.split(',').map((s) => s.trim()).filter(Boolean) : [];
+
+  // Collect positional tokens after `kb <sub>` skipping flag/value pairs
+  const valueFlags = new Set(['--kb', '--limit', '--tail', '--max-chars', '--sort', '--custom']);
+  const positional = [];
+  for (let i = 2; i < args.length; i++) {
+    const tok = args[i];
+    if (valueFlags.has(tok)) {
+      i += 1;
+      continue;
+    }
+    if (tok.startsWith('--')) continue;
+    positional.push(tok);
+  }
+  const queryText = positional.join(' ').trim();
+
+  try {
+    if (sub === 'status') {
+      const st = getKbStatus(kbPath);
+      if (asJson) { console.log(JSON.stringify(st, null, 2)); return; }
+      console.log(`ATILLAYALCIN_AI_OS Knowledge Pool (${st.source})`);
+      console.log(`  Dizin        : ${st.root}`);
+      console.log(`  Durum        : ${st.ready ? '[OK] Hazir (yerel, 0 bulut cikisi)' : '[WARN] Dizin veya arsiv bulunamadi'}`);
+      console.log(`  Ana Indeks   : ${st.indexExists ? `[OK] ${st.indexedCount} sohbet` : '[WARN] Bulunamadi'}`);
+      console.log(`  Sohbet Arsivi: ${st.archiveExists ? `[OK] ${st.archiveFileCount} dosya (${st.totalSizeMB} MB)` : '[WARN] Bulunamadi'}`);
+      if (st.meta && st.meta.lastUpdated) {
+        console.log(`  Guncelleme   : ${st.meta.lastUpdated} (Sol menu eslesmesi: ${st.meta.matchedSidebar ?? '-'}/${st.meta.totalChats ?? st.indexedCount})`);
+      }
+      return;
+    }
+
+    if (sub === 'list') {
+      const listLimit = Number.parseInt(getV325FlagValue('--limit') || '20', 10) || 20;
+      const res = listKbChats(kbPath, { limit: listLimit, sort });
+      if (asJson) { console.log(JSON.stringify(res, null, 2)); return; }
+      console.log(`[OK] Knowledge Pool (${res.total} sohbet, siralama=${sort}, ilk ${res.items.length}):`);
+      for (const item of res.items) {
+        console.log(`  [${item.id}] (${item.lastDate || item.firstDate} | ${item.turns} tur) ${item.title}`);
+      }
+      return;
+    }
+
+    if (sub === 'search') {
+      if (!queryText) {
+        console.error('[ERROR] Kullanim: npx atillayalcin-ai-os kb search "<sorgu>" [--kb <dizin>] [--limit 10] [--title-only] [--mask] [--json]');
+        process.exit(1);
+      }
+      const res = await searchKbAsync(kbPath, queryText, { limit, titleOnly, maskPii: doMask, customTerms });
+      if (asJson) { console.log(JSON.stringify(res, null, 2)); return; }
+      console.log(`[OK] KB Arama: "${res.query}" — ${res.totalMatches} eslesme (${res.totalScanned} sohbet tarandi${res.masked ? ', KVKK maskeli' : ''})`);
+      if (res.results.length === 0) {
+        console.log('  Eslesen sohbet bulunamadi.');
+        return;
+      }
+      for (const r of res.results) {
+        console.log(`\n[${r.id}] ${r.title} (${r.firstDate}..${r.lastDate} | ${r.turns} tur | skor=${r.score})`);
+        if (r.url) console.log(`  URL   : ${r.url}`);
+        console.log(`  Dosya : ${r.relPath}`);
+        for (const s of r.snippets) {
+          console.log(`  > ${s}`);
+        }
+      }
+      return;
+    }
+
+    if (sub === 'read') {
+      if (!queryText) {
+        console.error('[ERROR] Kullanim: npx atillayalcin-ai-os kb read <8-karakter-ID|baslik> [--kb <dizin>] [--tail 10] [--max-chars 24000] [--mask] [--json]');
+        process.exit(1);
+      }
+      const res = readKbChat(kbPath, queryText, { tail, maxChars, maskPii: doMask, customTerms });
+      if (asJson) { console.log(JSON.stringify(res, null, 2)); return; }
+      console.log(`[OK] [${res.entry.id}] ${res.entry.title} (${res.entry.firstDate}..${res.entry.lastDate} | ${res.entry.turns} tur${res.masked ? ` | KVKK maskeli: ${res.maskStats.totalMasked} alan` : ''})`);
+      if (res.entry.url) console.log(`URL: ${res.entry.url}`);
+      console.log('');
+      console.log(res.content);
+      return;
+    }
+
+    console.error('[ERROR] Bilinmeyen kb alt komutu. Kullanim: kb <status|list|search|read> [secenekler]');
+    process.exit(1);
+  } catch (err) {
+    console.error(`[ERROR] ${err.message}`);
+    process.exit(1);
+  }
+}
+
+function getAntigravityOpts() {
+  return {
+    workspace: getV325FlagValue('--workspace'),
+    target: getV325FlagValue('--target'),
+    version: VERSION,
+  };
+}
+
+function checkAntigravityStatus() {
+  const res = checkAntigravity(PKG_ROOT, {});
+  if (res.ok) {
+    console.log(`  Antigravity   : [OK] ${res.root} (${res.expected} items: 1 rule + 38 skills)`);
+  } else {
+    console.log(`  Antigravity   : [INFO] not installed at ${res.root} (run: node bin/cli.mjs install-antigravity)`);
+  }
+}
+
+function runInstallAntigravity() {
+  const res = installAntigravity(PKG_ROOT, getAntigravityOpts());
+  console.log(`[OK] ATILLAYALCIN_AI_OS v${VERSION} installed into Antigravity (${res.scope}) at ${res.root} (${res.totalItems} items).`);
+  console.log(`  Rule   : ${res.rulePath}`);
+  console.log(`  Skills : ${res.coreSkillCount} core domain skills + ${res.commandSkillCount} workflow slash skills (aios-*)`);
+  console.log('');
+  console.log('Restart Antigravity App / IDE to activate all rules and /aios-* slash commands (e.g. /aios-kb-search, /aios-full-audit).');
+}
+
+function runCheckAntigravity() {
+  const res = checkAntigravity(PKG_ROOT, getAntigravityOpts());
+  if (!res.ok) {
+    for (const m of res.missing) console.error(`[MISSING] ${m}`);
+    console.error(`[FAIL] ${res.missing.length} of ${res.expected} Antigravity items are missing in ${res.root}.`);
+    process.exit(1);
+  }
+  console.log(`[OK] Verified all ${res.expected} Antigravity items (${res.scope}) in ${res.root}.`);
+}
+
+function runUninstallAntigravity() {
+  const res = uninstallAntigravity(PKG_ROOT, getAntigravityOpts());
+  console.log(`[OK] Removed ${res.removed} Antigravity items (${res.scope}) from ${res.root} (user rules/skills untouched).`);
+}
+
+function runRouteCmd() {
+  const domain = getV325FlagValue('--domain');
+  const trustRaw = getV325FlagValue('--trust');
+  const trustPath = getV325FlagValue('--policy');
+  const now = getV325FlagValue('--now');
+  const hasPii = args.includes('--has-pii');
+  const airGapped = args.includes('--air-gapped');
+  const asJson = args.includes('--json');
+
+  const valueFlags = new Set(['--domain', '--trust', '--policy', '--now']);
+  const positional = [];
+  for (let i = 1; i < args.length; i++) {
+    const tok = args[i];
+    if (valueFlags.has(tok)) { i += 1; continue; }
+    if (tok.startsWith('--')) continue;
+    positional.push(tok);
+  }
+  const promptText = positional.join(' ').trim();
+  const res = routeTask(promptText, {
+    domain,
+    hasPii,
+    airGapped,
+    trustPath: trustPath || undefined,
+    now: now || undefined,
+    trustOverride: trustRaw !== null ? Number(trustRaw) : null,
+  });
+
+  if (asJson) {
+    console.log(JSON.stringify(res, null, 2));
+    return;
+  }
+  console.log(`[ROUTE] ${res.tier} — ${res.label}`);
+  console.log(`  Domain        : ${res.domain} (trust=${res.trustScore}/100, spot_check=${Math.round(res.spotCheckRate * 100)}%)`);
+  console.log(`  Primary Model : ${res.primaryModel}`);
+  console.log(`  Critic Model  : ${res.criticModel} (required=${res.requireCritic})`);
+  console.log(`  Privacy Lock  : cloudAllowed=${res.cloudAllowed}, maskRequired=${res.maskRequired}`);
+  console.log(`  Est. TCO      : $${res.estimatedCostPer1MUsd.toFixed(2)} / 1M tokens`);
+  console.log(`  Reasons       : ${res.reasons.join(', ')}`);
+}
+
+async function runGraphCmd() {
+  const sub = args[1] || 'status';
+  const graphPath = path.resolve(getV325FlagValue('--graph') || path.join(PKG_ROOT, '.team', 'context_graph.json'));
+  const asJson = args.includes('--json');
+  const useOllama = args.includes('--ollama');
+
+  if (sub === 'status') {
+    const g = loadGraph(graphPath);
+    const adrs = g.nodes.filter((n) => n.type === 'ADR').length;
+    const chats = g.nodes.filter((n) => n.type === 'CHAT').length;
+    const info = { graphPath, exists: fs.existsSync(graphPath), nodes: g.nodes.length, edges: g.edges.length, adrs, chats, updatedAt: g.updated_at };
+    if (asJson) { console.log(JSON.stringify(info, null, 2)); return; }
+    console.log(`ATILLAYALCIN_AI_OS Context Graph (${graphPath})`);
+    console.log(`  Nodes : ${info.nodes} (ADR=${adrs}, CHAT=${chats})`);
+    console.log(`  Edges : ${info.edges}`);
+    return;
+  }
+
+  if (sub === 'record') {
+    const title = getV325FlagValue('--title');
+    if (!title) {
+      console.error('[ERROR] Kullanim: node bin/cli.mjs graph record --title "..." [--adr ADR-001] [--domain DOM-D] [--command /tco] [--model ollama/qwen3.5:9b] [--score 92] [--outcome pass] [--savings "$45k"] [--chat ea1c75ea] [--ollama]');
+      process.exit(1);
+    }
+    const res = await recordDecisionChain(graphPath, {
+      adrId: getV325FlagValue('--adr') || undefined,
+      title,
+      domain: getV325FlagValue('--domain') || 'DOM-B',
+      command: getV325FlagValue('--command') || '/tco',
+      model: getV325FlagValue('--model') || 'ollama/qwen3.5:9b',
+      modelScore: getV325FlagValue('--score') ? Number(getV325FlagValue('--score')) : null,
+      outcome: getV325FlagValue('--outcome') || 'verified',
+      savings: getV325FlagValue('--savings') || '',
+      chatId: getV325FlagValue('--chat') || undefined,
+      notes: getV325FlagValue('--notes') || '',
+      useOllama,
+    });
+    if (asJson) { console.log(JSON.stringify(res, null, 2)); return; }
+    console.log(`[OK] Context Graph kaydedildi: ${res.adrId} (${res.domain} | ${res.command} -> ${res.outcome}${res.savings ? ` | ${res.savings}` : ''}, embedding=${res.embeddingUsed})`);
+    return;
+  }
+
+  if (sub === 'query') {
+    const valueFlags = new Set(['--graph', '--domain', '--top']);
+    const positional = [];
+    for (let i = 2; i < args.length; i++) {
+      const tok = args[i];
+      if (valueFlags.has(tok)) { i += 1; continue; }
+      if (tok.startsWith('--')) continue;
+      positional.push(tok);
+    }
+    const q = positional.join(' ').trim();
+    if (!q) {
+      console.error('[ERROR] Kullanim: node bin/cli.mjs graph query "<sorgu>" [--domain DOM-D] [--top 5] [--ollama] [--json]');
+      process.exit(1);
+    }
+    const res = await queryContextGraph(graphPath, q, {
+      domain: getV325FlagValue('--domain') || undefined,
+      topK: Number.parseInt(getV325FlagValue('--top') || '5', 10) || 5,
+      useOllama,
+    });
+    if (asJson) { console.log(JSON.stringify(res, null, 2)); return; }
+    console.log(`[OK] Context Graph Arama: "${res.query}" (${res.embeddingMode}, ${res.results.length} sonuc)`);
+    for (const r of res.results) {
+      const m = r.node.metadata || {};
+      console.log(`  [${r.node.id}] (${r.node.domain} | skor=${r.score}) ${r.node.label} -> ${m.command || '-'} | ${m.outcome || '-'} ${m.savings ? `(${m.savings})` : ''}`);
+    }
+    return;
+  }
+
+  console.error('[ERROR] Bilinmeyen graph alt komutu. Kullanim: graph <status|record|query>');
+  process.exit(1);
+}
+
 switch (cmd) {
   case 'install': install(); break;
+  case 'install-antigravity': runInstallAntigravity(); break;
+  case 'check-antigravity': runCheckAntigravity(); break;
+  case 'uninstall-antigravity': runUninstallAntigravity(); break;
   case 'init-ollama': initOllama(); break;
   case 'check': check(); break;
   case 'uninstall': uninstall(); break;
   case 'doctor': await doctor(); break;
   case 'eval': runPythonScript(path.join('scripts', 'eval_runner.py'), args.slice(1)); break;
   case 'trace-audit': runPythonScript(path.join('scripts', 'trace_audit.py'), args.slice(1)); break;
+  case 'trust': runPythonScript(path.join('scripts', 'guardrail_engine.py'), args.slice(1)); break;
+  case 'route': runRouteCmd(); break;
+  case 'graph': await runGraphCmd(); break;
   case 'version':
   case '-v':
   case '--version':
     console.log(`atillayalcin-ai-os v${VERSION}`);
     break;
+  case 'kb': await runKbCmd(); break;
   case 'mask': runMaskCmd(); break;
   case 'unmask': runUnmaskCmd(); break;
   case 'shred': await runShredCmd(); break;

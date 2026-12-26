@@ -1,0 +1,90 @@
+# ATILLAYALCIN_AI_OS v400.0.0 — Dynamic Model & TCO Routing Matrix
+version: "400.0.0"
+
+tiers:
+  tier_0:
+    label: "Tier-0: Zero-Exfiltration Local Fortress"
+    primary_model: "ollama/qwen3.5:9b"
+    critic_model: "ollama/gemma4:12b"
+    embedding_model: "ollama/nomic-embed-text"
+    cloud_allowed: false
+    mask_required: true
+    estimated_cost_per_1m_usd: 0.00
+    triggers:
+      - pii_detected
+      - kvkk_sensitive
+      - tender_or_contract
+      - air_gapped_flag
+    keywords:
+      - ihale
+      - sartname
+      - şartname
+      - sozlesme
+      - sözleşme
+      - teklif
+      - kvkk
+      - tckn
+      - iban
+      - gizli
+      - confidential
+      - rfp
+      - redline
+      - shred
+
+  tier_1:
+    label: "Tier-1: Fast Local / OpenCode Execution"
+    primary_model: "ollama/qwen3.5:9b"
+    critic_model: "optional"
+    embedding_model: "ollama/nomic-embed-text"
+    cloud_allowed: false
+    mask_required: false
+    estimated_cost_per_1m_usd: 0.00
+    domains:
+      - DOM-C
+      - DOM-F
+      - DOM-H
+    keywords:
+      - kod
+      - refactor
+      - test
+      - sablon
+      - şablon
+      - script
+      - bug
+      - fix
+      - format
+      - ozet
+      - özet
+
+  tier_2:
+    label: "Tier-2: High-Stakes Hybrid Cross-Model Critic"
+    primary_model: "google/gemini-pro"
+    critic_model: "ollama/gemma4:12b"
+    embedding_model: "ollama/nomic-embed-text"
+    cloud_allowed: true
+    mask_required: true
+    estimated_cost_per_1m_usd: 2.50
+    domains:
+      - DOM-B
+      - DOM-D
+      - DOM-E
+      - DOM-G
+    escalation_rules:
+      - trust_score_below_70
+      - high_stakes_strategy
+      - full_audit_or_red_team
+    keywords:
+      - full-audit
+      - red-team
+      - threat-model
+      - board-deck
+      - exec-deck
+      - batna
+      - deal-desk
+      - strateji
+      - mimari
+      - yatirim
+      - yatırım
+      - risk
+      - tco
+      - bom

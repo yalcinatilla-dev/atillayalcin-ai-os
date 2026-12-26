@@ -51,8 +51,8 @@ def check_skills():
 def check_commands():
     cmd_dir = os.path.join(ROOT, "commands")
     files = sorted(f for f in os.listdir(cmd_dir) if f.endswith(".md"))
-    if len(files) != 27:
-        fail(f"Expected 27 commands, found {len(files)}")
+    if len(files) != 28:
+        fail(f"Expected 28 commands, found {len(files)}")
     if "eval-builder.md" not in files:
         fail("Missing required flagship command: commands/eval-builder.md")
     if "model-arena.md" not in files:
@@ -67,6 +67,8 @@ def check_commands():
         fail("Missing required flagship command: commands/adr-seal.md")
     if "full-audit.md" not in files:
         fail("Missing required macro command: commands/full-audit.md")
+    if "kb-search.md" not in files:
+        fail("Missing required knowledge pool command: commands/kb-search.md")
     for f in files:
         content = open(os.path.join(cmd_dir, f), encoding="utf-8").read()
         if not content.startswith("---\n") or "description:" not in content:
@@ -75,6 +77,10 @@ def check_commands():
 
 def check_core_files():
     required = [
+        "GEMINI.md",
+        "policies/trust_decay.json",
+        "policies/routing_matrix.yaml",
+        "adr/ADR-0001-v400-deterministic-runtime.md",
         "team.yaml",
         "team/AGENTS.md",
         "package.json",
@@ -88,14 +94,22 @@ def check_core_files():
         "CHANGELOG.md",
         "THIRD_PARTY_NOTICES.md",
         "scripts/generate_docs.py",
+        "scripts/guardrail_engine.py",
         "scripts/memory_compact.py",
         "scripts/pii_guardrail.py",
         "scripts/pii_pretool_hook.py",
         "examples/evals/README.md",
         "examples/evals/starter-enterprise-eval.jsonl",
+        "lib/antigravity-bridge.mjs",
+        "lib/context-graph.mjs",
+        "lib/knowledge-pool.mjs",
+        "lib/model-router.mjs",
         "scripts/trace_audit.py",
         "scripts/eval_runner.py",
+        "tests/antigravity-bridge.test.mjs",
         "tests/cli.test.mjs",
+        "tests/knowledge-pool.test.mjs",
+        "tests/v400-runtime.test.mjs",
         "examples/opencode.mcp.json",
         "examples/automations.yaml",
         "examples/field-test-prompts.md",
@@ -120,6 +134,7 @@ def check_core_files():
             fail(f"Missing required file: {rel}")
     for jf in [
         "package.json",
+        "policies/trust_decay.json",
         "examples/opencode.ollama.json",
         "examples/opencode.hybrid-critic.json",
         "examples/opencode.adversarial-swarm.json",
@@ -137,7 +152,7 @@ def check_run_state():
     print("[OK] Verified run_state.py syntax.")
 
 def check_pii_guardrails():
-    for rel in ["scripts/pii_guardrail.py", "scripts/pii_pretool_hook.py"]:
+    for rel in ["scripts/pii_guardrail.py", "scripts/pii_pretool_hook.py", "scripts/guardrail_engine.py"]:
         script = os.path.join(ROOT, rel)
         res = subprocess.run([sys.executable, script, "--self-test"], capture_output=True, text=True)
         if res.returncode != 0:
@@ -151,4 +166,4 @@ if __name__ == "__main__":
     check_core_files()
     check_run_state()
     check_pii_guardrails()
-    print("[PASS] ATILLAYALCIN_AI_OS v324.0.1 package verification succeeded.")
+    print("[PASS] ATILLAYALCIN_AI_OS v400.0.0 package verification succeeded.")

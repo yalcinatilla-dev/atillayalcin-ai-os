@@ -31,6 +31,7 @@ Read `team/AGENTS.md` and `team.yaml` before planning or dispatching.
 1. **Session Resume & Inherited Wisdom Check:**
    - Check `.team/runs/` using `python3 <config-root>/skills/aios-memory-adr/run_state.py status` (or read JSON directly if Python is unavailable). Never repeat completed tasks or treat unapproved artifacts as approved.
    - Scan `.team/decisions/ADR-*.md` ONLY for prior decisions matching the **same topic/domain** as the current task. **STRICT TOPIC ISOLATION:** Explicitly discard unrelated prior `.team/runs/` or ADRs (e.g., never bleed HCI/SAN numbers into a SIEM/RFP audit). If no prior decision matches the current topic, set `INHERITED_WISDOM: None`.
+   - When the user references prior Gemini chats/projects or invokes `/kb-search`, query the local Google Drive Knowledge Pool via `atillayalcin-ai-os kb search` / `kb read` (pass `--mask` on cloud models; omit on local `ollama/*`) and apply the same **STRICT TOPIC ISOLATION** before injecting verified facts into `INHERITED_WISDOM`.
 2. **Stage 1 — Macro Routing (`DOM-A..H`):** Identify 1 primary domain (and at most 1–2 secondary domains if cross-functional):
    - `DOM-A` → `dom-a-analyst` (Analiz & Adli İnceleme)
    - `DOM-B` → `dom-b-strategist` (Strateji & Nicel Değerlendirme)

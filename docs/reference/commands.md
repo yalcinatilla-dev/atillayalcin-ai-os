@@ -17,6 +17,7 @@
 | `/exec-deck` | `@dom-d-sales-rfp` | [DOM-D] C-Level karar vericiler için değer ve ROI odaklı sunum yapısı kur. |
 | `/full-audit` | `@orchestrator` | [MACRO] Run end-to-end IntentGate -> Inherited Wisdom -> Adaptive Dom-B/E Analysis (--serial local / --parallel cloud) -> Cross-Model Critic -> /adr-log chain in one command. |
 | `/gtm-play` | `@dom-g-exec-fin` | [DOM-G] Hedef segment, konumlandırma, kanal ve 90 günlük pazara giriş planı oluştur. |
+| `/kb-search` | `@orchestrator` | [DOM-A/H] Yerel Google Drive Gemini Bilgi Havuzunda (00 - Gemini Tum Sohbetler Indeksi + Sohbet_Arsivi) KVKK-guvenli arama ve gecmis baglam cekme. |
 | `/meddpicc` | `@dom-d-sales-rfp` | [DOM-D] Satış fırsatını MEDDPICC kriterlerine göre puanla ve eksikleri belirle. |
 | `/memory-compact` | `@orchestrator` | [DOM-C/H] Uzun oturumu taşınabilir [ADR-LOG] ve .team/runs/ durum özetine sıkıştır. |
 | `/model-arena` | `@orchestrator` | [ARENA] Run head-to-head local Ollama model benchmarks against an eval suite or prompt and output a Truth-vs-Speed Scorecard. |
