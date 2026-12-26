@@ -1,13 +1,15 @@
-# ATILLAYALCIN_AI_OS v325.0.0 — OpenCode 2.x Multi-Agent Operating System
+# ATILLAYALCIN_AI_OS v400.0.0 — Autonomous & Verifiable Deterministic Runtime
 
-[![OpenCode 2.x](https://img.shields.io/badge/OpenCode-2.x%20Native-00d2ff?style=flat-square)](https://opencode.ai)
-[![Agents](https://img.shields.io/badge/Agents-10%20Live%20Specialists-10b981?style=flat-square)](#architecture)
-[![Commands](https://img.shields.io/badge/Slash%20Commands-27%20Core-8b5cf6?style=flat-square)](#core-slash-commands)
-[![License: MIT](https://img.shields.io/badge/License-MIT-blue?style=flat-square)](LICENSE)
+![OpenCode](https://img.shields.io/badge/OpenCode-2.x%20Native-blue)
+![Antigravity](https://img.shields.io/badge/Antigravity-39%20Managed%20Items-0ea5e9)
+![Agents](https://img.shields.io/badge/Agents-10%20Live%20Specialists-brightgreen)
+![Slash Commands](https://img.shields.io/badge/Slash%20Commands-28%20Core-blueviolet)
+![Dependencies](https://img.shields.io/badge/Runtime%20Deps-0-success)
+![License](https://img.shields.io/badge/License-MIT-blue)
 
-> **88 Cognitive Circuits (S1–S88) → 8 Operational Domains (DOM-A…DOM-H) → 10 Live OpenCode 2.x Agents + Zero-Trust Local Execution.**
+> **88 Cognitive Circuits (S1–S88) → 8 Operational Domains (DOM-A…DOM-H) → 10 Live Agents + Code-Enforced Deterministic Runtime (OpenCode 2.x & Google Antigravity).**
 
-**ATILLAYALCIN_AI_OS v325.0.0** turns [OpenCode 2.x](https://opencode.ai) into a disciplined, local-first multi-agent engineering, procurement, strategy, and governance team. Designed by [Atilla Yalçın](https://www.atillayalcin.ai) from 30 years of enterprise IT, BoM/TCO engineering, and strategic decision-making — running **100% locally on Ollama** with zero cloud data exfiltration, or with any OpenCode-compatible provider.
+**ATILLAYALCIN_AI_OS v400.0.0** turns **OpenCode 2.x** and **Google Antigravity** into a disciplined, local-first multi-agent engineering, procurement, strategy, and governance system. Instead of relying on prompt-only rules that LLMs can drift away from, v400.0.0 enforces trust scores, privacy tiers, and decision memory in executable Node.js ESM and Python stdlib code — with **zero runtime npm dependencies**.
 
 ---
 
@@ -45,7 +47,23 @@
 | `dom-h-clarity` | Executive clarity, synthesis & anti-jargon distillation | `DOM-H` | `/memory-compact` |
 
 ---
+## Quick Install
 
+```bash
+# Install for OpenCode 2.x
+npx atillayalcin-ai-os install
+
+# Install for Google Antigravity
+npx atillayalcin-ai-os install-antigravity
+npx atillayalcin-ai-os check-antigravity
+
+# Test deterministic runtime
+npx atillayalcin-ai-os trust status
+npx atillayalcin-ai-os route --domain DOM-D --text "KVKK ihale analizi"
+npx atillayalcin-ai-os graph status
+npx atillayalcin-ai-os kb status
+
+---
 ## Quick Start
 
 ### Option 1 — Node.js CLI (Recommended — Windows, macOS & Linux)
@@ -146,13 +164,10 @@ node --check bin/cli.mjs
 - **Product Hunt:** [@yalcinatilla_dev](https://www.producthunt.com/@yalcinatilla_dev)
 - **License:** [MIT](LICENSE)
 
-## What's New in v325.0.0
+## What's New in v400.0.0 (4 Deterministic Runtime Pillars)
 
-- **Single-Command `/full-audit`**: Runs `IntentGate -> Inherited Wisdom (ADR) -> Parallel DOM-B/E -> Cross-Model Critic -> /adr-log` in one macro.
-- **6-Section Structured Delegation**: `orchestrator.md` automatically injects `.team/decisions/ADR-*.md` context into subagents for local 9B?12B reliability.
-- **Live `doctor` & Critic Fallback**: Run `npx atillayalcin-ai-os doctor` to verify `opencode.json`, Critic pin, and local Ollama models (`qwen3.5:9b`, `gemma4:12b`).
-- **Zero-Trust PII Guardrail**: Scan/redact IBAN, TCKN, card, email, phone, and custom client terms locally via `python3 scripts/pii_guardrail.py --mask`.
-- **Windows Corporate One-Liner (No Node.js Required)**:
-  ```powershell
-  irm https://raw.githubusercontent.com/yalcinatilla-dev/atillayalcin-ai-os/main/install.ps1 | iex
-  ```
+1. **Dynamic Context Graph (`aios graph`):** Links `ADR -> Command -> Model Score -> Outcome` and local Knowledge Pool chats in `.team/context_graph.json` (Ollama `nomic-embed-text` + zero-dep Turkish-aware cosine fallback).
+2. **Deterministic Trust & Decay Engine (`aios trust`):** Enforces `>=90` (1% spot-check), `70–89` (5% audit), `<70` (mandatory Cross-Model Critic), and automatic 30-day `-2` calendar decay in `.team/aios_telemetry.json`.
+3. **Dynamic Model & TCO Router (`aios route`):** Automatic **Tier-0** (Zero-Exfiltration local Ollama on PII/KVKK/tender inputs), **Tier-1** (fast local `$0/1M`), and **Tier-2** (Gemini Pro + local `gemma4:12b` Critic with mandatory `--mask`).
+4. **Google Antigravity Native Bridge & Local Knowledge Pool (`aios install-antigravity`, `aios kb`):** Installs 39 namespaced `aios-*` items into `~/.gemini/config` and runs 16-parallel local search across your Markdown chat archive with `--mask`.
+
