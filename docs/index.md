@@ -24,7 +24,7 @@ features:
   - title: Deterministic Trust & Decay Engine (aios trust)
     details: Code-enforced guardrails — >=90 (1% spot-check), 70–89 (5% audit), <70 (mandatory Cross-Model Critic) plus automatic -2 points decay per 30 days of inactivity.
   - title: Tier-0/1/2 Privacy & TCO Router (aios route)
-    details: Automatically pins PII/KVKK and tender/contract prompts to Tier-0 local Ollama ($0.00/1M, cloudAllowed: false) and enforces --mask + gemma4:12b Critic on Tier-2 hybrid escalations.
+    details: Automatically pins PII/KVKK and tender/contract prompts to Tier-0 local Ollama ($0.00/1M, cloudAllowed=false) and enforces --mask + gemma4:12b Critic on Tier-2 hybrid escalations.
   - title: Zero-Exfiltration Shred CLI & KVKK Masker
     details: Audit PDF, TXT, MD, and CSV proposals locally via shred with 8 TCO/lock-in trap rules, SHA-256 ADR sealing, and reversible mask/unmask PII anonymization.
   - title: Local Drive Knowledge Pool (/kb-search)
