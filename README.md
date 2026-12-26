@@ -5,7 +5,7 @@
 [![Commands](https://img.shields.io/badge/Slash%20Commands-28%20Core-8b5cf6?style=flat-square)](#core-slash-commands)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue?style=flat-square)](LICENSE)
 
-> **88 Cognitive Circuits (S1–S88) → 8 Operational Domains (DOM-A…DOM-H) → 10 Live OpenCode 2.x Agents + Zero-Trust Local Execution.**
+> **88 Cognitive Circuits (S1–S88) → 8 Operational Domains (DOM-A…DOM-H) → 10 Live Agents + Code-Enforced Deterministic Runtime (OpenCode 2.x & Google Antigravity).**
 
 **ATILLAYALCIN_AI_OS v400.0.0** turns [OpenCode 2.x](https://opencode.ai) into a disciplined, local-first multi-agent engineering, procurement, strategy, and governance team. Designed by [Atilla Yalçın](https://www.atillayalcin.ai) from 30 years of enterprise IT, BoM/TCO engineering, and strategic decision-making — running **100% locally on Ollama** with zero cloud data exfiltration, or with any OpenCode-compatible provider.
 
@@ -45,7 +45,23 @@
 | `dom-h-clarity` | Executive clarity, synthesis & anti-jargon distillation | `DOM-H` | `/memory-compact` |
 
 ---
+## Quick Install
 
+```bash
+# Install for OpenCode 2.x
+npx atillayalcin-ai-os install
+
+# Install for Google Antigravity
+npx atillayalcin-ai-os install-antigravity
+npx atillayalcin-ai-os check-antigravity
+
+# Test deterministic runtime
+npx atillayalcin-ai-os trust status
+npx atillayalcin-ai-os route --domain DOM-D --text "KVKK ihale analizi"
+npx atillayalcin-ai-os graph status
+npx atillayalcin-ai-os kb status
+
+---
 ## Quick Start
 
 ### Option 1 — Node.js CLI (Recommended — Windows, macOS & Linux)
@@ -155,11 +171,3 @@ node --check bin/cli.mjs
 
 ## What's New in v325.0.0
 
-- **Single-Command `/full-audit`**: Runs `IntentGate -> Inherited Wisdom (ADR) -> Parallel DOM-B/E -> Cross-Model Critic -> /adr-log` in one macro.
-- **6-Section Structured Delegation**: `orchestrator.md` automatically injects `.team/decisions/ADR-*.md` context into subagents for local 9B?12B reliability.
-- **Live `doctor` & Critic Fallback**: Run `npx atillayalcin-ai-os doctor` to verify `opencode.json`, Critic pin, and local Ollama models (`qwen3.5:9b`, `gemma4:12b`).
-- **Zero-Trust PII Guardrail**: Scan/redact IBAN, TCKN, card, email, phone, and custom client terms locally via `python3 scripts/pii_guardrail.py --mask`.
-- **Windows Corporate One-Liner (No Node.js Required)**:
-  ```powershell
-  irm https://raw.githubusercontent.com/yalcinatilla-dev/atillayalcin-ai-os/main/install.ps1 | iex
-  ```
