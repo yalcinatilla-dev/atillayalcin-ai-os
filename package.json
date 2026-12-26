@@ -1,6 +1,6 @@
 {
   "name": "atillayalcin-ai-os",
-  "version": "400.0.0",
+  "version": "400.0.1",
   "description": "ATILLAYALCIN_AI_OS v400.0.0 — Autonomous & Verifiable Local-First Multi-Agent OS (OpenCode 2.x + Antigravity Bridge, Dynamic Context Graph, Deterministic Trust & Decay Engine, Tier-0/1/2 Privacy & TCO Router, Local Drive Knowledge Pool)",
   "type": "module",
   "bin": {

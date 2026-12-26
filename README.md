@@ -1,13 +1,13 @@
-# ATILLAYALCIN_AI_OS v325.0.0 — OpenCode 2.x Multi-Agent Operating System
+# ATILLAYALCIN_AI_OS v400.0.0 ? Autonomous & Verifiable Deterministic Runtime
 
 [![OpenCode 2.x](https://img.shields.io/badge/OpenCode-2.x%20Native-00d2ff?style=flat-square)](https://opencode.ai)
 [![Agents](https://img.shields.io/badge/Agents-10%20Live%20Specialists-10b981?style=flat-square)](#architecture)
-[![Commands](https://img.shields.io/badge/Slash%20Commands-27%20Core-8b5cf6?style=flat-square)](#core-slash-commands)
+[![Commands](https://img.shields.io/badge/Slash%20Commands-28%20Core-8b5cf6?style=flat-square)](#core-slash-commands)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue?style=flat-square)](LICENSE)
 
 > **88 Cognitive Circuits (S1–S88) → 8 Operational Domains (DOM-A…DOM-H) → 10 Live OpenCode 2.x Agents + Zero-Trust Local Execution.**
 
-**ATILLAYALCIN_AI_OS v325.0.0** turns [OpenCode 2.x](https://opencode.ai) into a disciplined, local-first multi-agent engineering, procurement, strategy, and governance team. Designed by [Atilla Yalçın](https://www.atillayalcin.ai) from 30 years of enterprise IT, BoM/TCO engineering, and strategic decision-making — running **100% locally on Ollama** with zero cloud data exfiltration, or with any OpenCode-compatible provider.
+**ATILLAYALCIN_AI_OS v400.0.0** turns [OpenCode 2.x](https://opencode.ai) into a disciplined, local-first multi-agent engineering, procurement, strategy, and governance team. Designed by [Atilla Yalçın](https://www.atillayalcin.ai) from 30 years of enterprise IT, BoM/TCO engineering, and strategic decision-making — running **100% locally on Ollama** with zero cloud data exfiltration, or with any OpenCode-compatible provider.
 
 ---
 
@@ -117,7 +117,7 @@ npx atillayalcin-ai-os mask sozlesme.txt --custom "Proje Atlas"
 npx atillayalcin-ai-os unmask ai-cevabi.txt --map sozlesme.txt.kvkk-map.json
 ```
 
-## Core Slash Commands (22 Included)
+## Core Slash Commands (28 Included)
 
 - **Strategy & Procurement:** `/bom`, `/tco`, `/rfp-shred`, `/meddpicc`, `/batna-matrix`, `/tradeoff`
 - **Architecture & Security:** `/arch-review`, `/threat-model`, `/zero-trust`, `/audit`, `/red-team`
@@ -145,6 +145,13 @@ node --check bin/cli.mjs
 - **GitHub:** [@yalcinatilla-dev](https://github.com/yalcinatilla-dev)
 - **Product Hunt:** [@yalcinatilla_dev](https://www.producthunt.com/@yalcinatilla_dev)
 - **License:** [MIT](LICENSE)
+
+## What's New in v400.0.0 (Autonomous & Verifiable Deterministic Runtime)
+
+- **Dynamic Context Graph (`aios graph`):** Links `ADR -> Command -> Model Score -> Outcome` and local Knowledge Pool chats in `.team/context_graph.json` (Ollama `nomic-embed-text` + zero-dep Turkish-aware cosine fallback).
+- **Deterministic Trust & Decay Engine (`aios trust`):** Enforces `>=90` (1% spot-check), `70-89` (5% audit), `<70` (mandatory Cross-Model Critic), and automatic 30-day `-2` calendar decay in `.team/aios_telemetry.json`.
+- **Dynamic Model & TCO Router (`aios route`):** Automatic Tier-0 (Zero-Exfiltration local Ollama on PII/KVKK/tender inputs), Tier-1 (fast local `$0/1M`), and Tier-2 (Gemini Pro + local `gemma4:12b` Critic with mandatory `--mask`).
+- **Google Antigravity Native Bridge & Local Knowledge Pool (`aios install-antigravity`, `aios kb`):** Installs 39 managed `aios-*` items into `~/.gemini/config` and runs 16-parallel local Markdown archive search with `--mask`.
 
 ## What's New in v325.0.0
 
