@@ -1,0 +1,92 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  "default_agent": "orchestrator",
+  "model": "ollama/qwen3.5:9b",
+  "provider": {
+    "ollama": {
+      "npm": "@ai-sdk/openai-compatible",
+      "name": "Ollama Local — Tier-0 Fortress & Tier-1.5 Local TTC (RTX 5070 Ti 16GB)",
+      "options": {
+        "baseURL": "http://127.0.0.1:11434/v1",
+        "apiKey": "ollama"
+      },
+      "models": {
+        "qwen3.5:9b": {
+          "name": "Tier-0/1 Primary Local — Qwen 3.5 9B ($0, Zero-Exfiltration)",
+          "limit": {
+            "context": 32768,
+            "output": 16384
+          }
+        },
+        "nemotron-cascade:14b": {
+          "name": "Tier-1.5 Local TTC — Nemotron-Cascade 14B (Deep Reasoning, $0)",
+          "limit": {
+            "context": 32768,
+            "output": 16384
+          }
+        },
+        "gemma4:12b": {
+          "name": "Independent Cross-Model Critic — Gemma 4 12B (Read-Only Gate)",
+          "limit": {
+            "context": 32768,
+            "output": 16384
+          }
+        }
+      }
+    },
+    "nvidia-nim": {
+      "npm": "@ai-sdk/openai-compatible",
+      "name": "NVIDIA NIM — Cloud / GKE Burst (Masked Non-PII Only)",
+      "options": {
+        "baseURL": "https://integrate.api.nvidia.com/v1",
+        "apiKey": "{env:NVIDIA_API_KEY}"
+      },
+      "models": {
+        "nvidia/nemotron-3-nano-30b-a3b": {
+          "name": "NVIDIA NIM — Nemotron 3 Nano 30B-A3B (Masked Burst)",
+          "limit": {
+            "context": 32768,
+            "output": 16384
+          }
+        },
+        "meta/llama-3.3-70b-instruct": {
+          "name": "NVIDIA NIM / GKE — Llama 3.3 70B Instruct (Masked Only)",
+          "limit": {
+            "context": 65536,
+            "output": 16384
+          }
+        }
+      }
+    },
+    "google-ai-studio": {
+      "npm": "@ai-sdk/openai-compatible",
+      "name": "Google AI Studio — Tier-2 Hybrid (Developer Program Premium Credits, --mask Mandatory)",
+      "options": {
+        "baseURL": "https://generativelanguage.googleapis.com/v1beta/openai/",
+        "apiKey": "{env:GEMINI_API_KEY}"
+      },
+      "models": {
+        "gemini-2.5-pro": {
+          "name": "Tier-2 High-Stakes Strategy — Gemini 2.5 Pro (Masked Only + Local Critic)",
+          "limit": {
+            "context": 131072,
+            "output": 16384
+          }
+        },
+        "gemini-2.5-flash": {
+          "name": "Tier-2 Fast Synthesis — Gemini 2.5 Flash (Masked Only)",
+          "limit": {
+            "context": 131072,
+            "output": 16384
+          }
+        }
+      }
+    }
+  },
+  "mcp": {
+    "atillayalcin-ai-os": {
+      "type": "local",
+      "command": ["npx", "-y", "atillayalcin-ai-os@500.0.0", "mcp-serve"]
+    }
+  }
+}

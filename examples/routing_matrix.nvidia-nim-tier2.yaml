@@ -1,0 +1,131 @@
+# ATILLAYALCIN_AI_OS v500.0.0 — NVIDIA NIM + Google AI Studio Tier-2 Routing Policy
+# Usage: npx atillayalcin-ai-os route --routing-policy examples/routing_matrix.nvidia-nim-tier2.yaml "<prompt>"
+# Keeps all raw PII/KVKK/secrets/tenders strictly local (Tier-0) while leveraging
+# Google Developer Program Premium credits on masked Tier-2 escalations and NVIDIA NIM / RTX 5070 Ti on Tier-1.5.
+version: "500.0.0"
+trust_escalation_threshold: 70
+local_vram_gb: 16
+
+high_stakes_domains:
+  - DOM-B
+  - DOM-D
+  - DOM-E
+  - DOM-G
+
+ttc_profiles:
+  low:
+    think: false
+    rollouts: 1
+    listwise_merge: false
+    vram_schedule: "resident"
+    ollama_keep_alive: "10m"
+  medium:
+    think: true
+    rollouts: 1
+    listwise_merge: false
+    vram_schedule: "serial-swap"
+    ollama_keep_alive: "2m"
+  high:
+    think: true
+    rollouts: 3
+    listwise_merge: true
+    vram_schedule: "serial-swap-unload"
+    ollama_keep_alive: "0s"
+
+tiers:
+  tier_0:
+    label: "Tier-0: Zero-Exfiltration Local Fortress (RTX 5070 Ti)"
+    primary_model: "ollama/qwen3.5:9b"
+    critic_model: "ollama/gemma4:12b"
+    embedding_model: "ollama/nomic-embed-text"
+    cloud_allowed: false
+    mask_required: true
+    estimated_cost_per_1m_usd: 0.00
+    keywords:
+      - ihale
+      - sartname
+      - şartname
+      - sozlesme
+      - sözleşme
+      - teklif
+      - kvkk
+      - tckn
+      - iban
+      - gizli
+      - confidential
+      - rfp
+      - redline
+      - shred
+      - vergi no
+      - vkn
+
+  tier_1:
+    label: "Tier-1: Fast Local / OpenCode Execution"
+    primary_model: "ollama/qwen3.5:9b"
+    critic_model: "optional"
+    embedding_model: "ollama/nomic-embed-text"
+    cloud_allowed: false
+    mask_required: false
+    estimated_cost_per_1m_usd: 0.00
+    keywords:
+      - kod
+      - refactor
+      - test
+      - sablon
+      - şablon
+      - script
+      - bug
+      - fix
+      - format
+      - ozet
+      - özet
+      - css
+      - html
+
+  tier_1_5:
+    label: "Tier-1.5: Local TTC / NVIDIA NIM Reasoning"
+    primary_model: "ollama/nemotron-cascade:14b"
+    fallback_model: "nvidia-nim/nvidia/nemotron-3-nano-30b-a3b"
+    critic_model: "ollama/gemma4:12b"
+    embedding_model: "ollama/nomic-embed-text"
+    cloud_allowed: false
+    mask_required: false
+    estimated_cost_per_1m_usd: 0.00
+    keywords:
+      - derin-analiz
+      - ttc
+      - cascade
+      - nim
+      - gke
+      - algoritma
+      - ispat
+      - kanitla
+      - kanıtla
+      - benchmark
+      - mimari-taslak
+      - debug-derin
+      - listwise
+
+  tier_2:
+    label: "Tier-2: Google AI Studio Hybrid (Developer Premium Credits + Local Gemma4 Critic, --mask Mandatory)"
+    primary_model: "google-ai-studio/gemini-2.5-pro"
+    critic_model: "ollama/gemma4:12b"
+    embedding_model: "ollama/nomic-embed-text"
+    cloud_allowed: true
+    mask_required: true
+    estimated_cost_per_1m_usd: 1.25
+    keywords:
+      - full-audit
+      - red-team
+      - threat-model
+      - board-deck
+      - exec-deck
+      - batna
+      - deal-desk
+      - strateji
+      - mimari
+      - yatirim
+      - yatırım
+      - risk
+      - tco
+      - bom
