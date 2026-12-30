@@ -138,6 +138,7 @@ def check_core_files():
         "docs/reference/commands.md",
         "docs/reference/skills.md",
         ".github/workflows/ci.yml",
+        ".github/workflows/publish.yml",
         "skills/aios-memory-adr/run_state.py",
     ]
     for rel in required:

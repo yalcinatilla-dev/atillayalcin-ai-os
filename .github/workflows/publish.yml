@@ -1,0 +1,68 @@
+name: Publish — npm Provenance Release
+
+on:
+  push:
+    tags:
+      - "v*"
+  release:
+    types: [published]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Set up Node.js 22 (with npm provenance / OIDC support)
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          registry-url: "https://registry.npmjs.org"
+
+      - name: Ensure latest npm CLI for Trusted Publishing (OIDC)
+        run: npm install -g npm@latest
+
+      - name: Verify package integrity, version sync & security self-tests
+        run: |
+          python scripts/verify_package.py
+          python scripts/generate_docs.py --check
+          npm test
+
+      - name: Clean Python bytecode caches before packing
+        run: find . -type d -name "__pycache__" -prune -exec rm -rf {} +
+
+      - name: Check if version is already published on npm
+        id: check_npm
+        run: |
+          PKG_NAME=$(node -p "require('./package.json').name")
+          PKG_VER=$(node -p "require('./package.json').version")
+          echo "name=$PKG_NAME" >> "$GITHUB_OUTPUT"
+          echo "version=$PKG_VER" >> "$GITHUB_OUTPUT"
+          if npm view "${PKG_NAME}@${PKG_VER}" version >/dev/null 2>&1; then
+            echo "already_published=true" >> "$GITHUB_OUTPUT"
+            echo "[INFO] ${PKG_NAME}@${PKG_VER} is already published on npm."
+          else
+            echo "already_published=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Publish to npm with Sigstore Provenance
+        if: steps.check_npm.outputs.already_published != 'true'
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+        run: |
+          if [ -z "$NODE_AUTH_TOKEN" ]; then
+            echo "[INFO] NPM_TOKEN secret not set — using npm OIDC Trusted Publisher authentication."
+            rm -f ~/.npmrc .npmrc
+          fi
+          npm publish --provenance --access public
