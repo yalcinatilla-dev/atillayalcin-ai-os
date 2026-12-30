@@ -1,7 +1,7 @@
 export default {
   base: '/atillayalcin-ai-os/',
-  title: 'ATILLAYALCIN_AI_OS v400.0.0',
-  description: 'Autonomous & Verifiable Deterministic Local-First 10-Agent AI OS for OpenCode 2.x & Google Antigravity',
+  title: 'ATILLAYALCIN_AI_OS v500.0.0',
+  description: 'Sovereign Enterprise Local-First 10-Agent AI OS for OpenCode 2.x, Google Antigravity & AAIF (MCP/A2A) — EU AI Act + KVKK Art. 11 Compliant',
   themeConfig: {
     nav: [
       { text: 'Home', link: '/' },

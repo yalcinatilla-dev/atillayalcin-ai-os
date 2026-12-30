@@ -1,55 +1,62 @@
-# Deterministic Runtime CLI, Shred & Reversible KVKK Masking (v400.0.0)
+# Deterministic Runtime CLI, Shred & Reversible KVKK Masking (v500.0.0)
 
-`ATILLAYALCIN_AI_OS v400.0.0` moves AI OS governance from prompt-only rules to a **code- and telemetry-enforced deterministic runtime** for **OpenCode 2.x** and **Google Antigravity** — without sending raw PII or commercial secrets to external cloud APIs.
+`ATILLAYALCIN_AI_OS v500.0.0` delivers a **code- and telemetry-enforced sovereign enterprise runtime** for **OpenCode 2.x**, **Google Antigravity**, and **Linux Foundation AAIF (MCP + A2A)** — with zero raw PII or commercial secret exfiltration.
 
-- **0 npm dependencies** (pure Node.js ESM, MIT licensed, `atillayalcin-ai-os@400.0.1` on npm)
-- **Cross-platform:** Windows, macOS, and Linux (`3/3` OS CI, `14/14` Node tests, `3/3` Python guardrail tests)
-- **Dual Ecosystem:** OpenCode 2.x (`50` managed items) + Google Antigravity Bridge (`39` namespaced `aios-*` rules/skills)
+- **0 npm dependencies** (pure Node.js ESM + Python 3 stdlib, MIT licensed, `atillayalcin-ai-os@500.0.0` on npm)
+- **Cross-platform:** Windows, macOS, and Linux (`3/3` OS CI, `24/24` Node tests, `6/6` Python security/eval/compliance self-tests)
+- **Multi-Ecosystem:** OpenCode 2.x (`50` managed items) + Google Antigravity Bridge (`39` namespaced `aios-*` rules/skills) + 8-tool native stdio MCP server (`mcp-serve`) + A2A Agent Cards
 
 ## Quick Install & Verification
 
 ```bash
-npx atillayalcin-ai-os@400.0.1 --version
+npx atillayalcin-ai-os@500.0.0 --version
 npx atillayalcin-ai-os install
 npx atillayalcin-ai-os install-antigravity
 npx atillayalcin-ai-os doctor --offline
 ```
 
-## 1. Deterministic Runtime CLI (`route`, `trust`, `graph`, `kb`)
+## 1. Sovereign Runtime CLI (`route`, `trust`, `graph`, `playbook`, `guard-output`, `mcp-serve`, `a2a`, `kb`)
 
-### Tier-0 / Tier-1 / Tier-2 Privacy & TCO Router (`route`)
-Classifies prompts deterministically before any LLM call:
-- **Tier-0 (Zero-Exfiltration Local Fortress):** Triggered automatically on PII/KVKK or tender/contract keywords (`ihale`, `şartname`, `sözleşme`, `IBAN`, `TCKN`) → `ollama/qwen3.5:9b`, `cloudAllowed: false`, `maskRequired: true`, `$0.00/1M`.
-- **Tier-1 (Fast Local / OpenCode):** Routine code, tests, templates (`DOM-C/F/H`) → `ollama/qwen3.5:9b`, `$0.00/1M`.
+### Policy-Driven Tier-0 / 1 / 1.5 (Local TTC) / 2 Router (`route`)
+Loads rules dynamically from `policies/routing_matrix.yaml` (`--routing-policy <path>`) before any LLM call:
+- **Tier-0 (Zero-Exfiltration Local Fortress):** Triggered automatically on PII/KVKK, leaked secrets (API key/JWT/SSH), or tender/contract keywords (`ihale`, `şartname`, `sözleşme`, `IBAN`, `TCKN`) → `ollama/qwen3.5:9b`, `cloudAllowed: false`, `maskRequired: true`, `$0.00/1M`.
+- **Tier-1 (Fast Local / OpenCode):** Routine code, tests, templates (`DOM-C/F/H`) → `ollama/qwen3.5:9b`, `ttc=low`, `$0.00/1M`.
+- **Tier-1.5 (Local Deep Reasoning / Test-Time Compute):** Triggered via `--local-ttc` or deep-analysis keywords → `ollama/nemotron-cascade:14b` + `gemma4:12b` `listwiseMerge` (`rollouts=3`) with 16 GB VRAM `serial-swap-unload` (`keep_alive=0s`), `$0.00/1M`.
 - **Tier-2 (High-Stakes Hybrid Cross-Model Critic):** Strategy/architecture or `trust < 70` escalation → `google/gemini-pro` + local `ollama/gemma4:12b` Critic with mandatory `--mask`.
 
 ```bash
-npx atillayalcin-ai-os route "40 TB HCI vs SAN ihale sartnamesi TCO analizi"
+npx atillayalcin-ai-os route --local-ttc --domain DOM-E "40 TB HCI vs SAN mimari derin-analiz"
 ```
 
-### Deterministic Trust & Decay Engine (`trust`)
-Code-enforced guardrail thresholds backed by `scripts/guardrail_engine.py`, `policies/trust_decay.json`, and `.team/aios_telemetry.json`:
-- **`>= 90`:** `1%` low-TCO spot-check
-- **`70..89`:** `5%` standard audit
-- **`< 70`:** mandatory `FORCE_CROSS_MODEL_CRITIC`
-- **Decay:** automatic calendar-based `-2` points per 30 days of inactivity
+### Hash-Chained Telemetry & `(domain, model)` Trust Engine (`trust`)
+Code-enforced guardrail thresholds backed by `scripts/guardrail_engine.py`, `policies/trust_decay.json`, and append-only SHA-256 hash-chained `.team/aios_telemetry.jsonl`:
+- **`>= 90`:** `1%` low-TCO spot-check | **`70..89`:** `5%` audit | **`< 70`:** mandatory `FORCE_CROSS_MODEL_CRITIC`
+- **Model Isolation:** Scores tracked per `(domain, model)` pair so experimental models never poison proven models.
+- **Tamper Detection:** Verify entire log integrity with `npx atillayalcin-ai-os trust verify-chain`.
 
 ```bash
 npx atillayalcin-ai-os trust status
+npx atillayalcin-ai-os trust verify-chain
 ```
 
-### Dynamic Context Graph (`graph`)
-Links `ADR -> Command -> Model Score -> Outcome (Savings/Errors)` inside `.team/context_graph.json`. Uses local Ollama `nomic-embed-text` (`--ollama`) with automatic zero-dependency Turkish stem-aware cosine fallback when offline.
+### State-Aware Context Graph (`graph`) & ACE Playbooks (`playbook`)
+Links `ADR -> Command -> Model Score -> Outcome` inside `.team/context_graph.json` with `SUPERSEDES` / `CONTRADICTS` edges, `validUntil` expiry filtering, and 2-hop traversal. Paired with cosine-deduplicated ACE domain playbooks (`.team/playbooks/<DOM>.json`).
 
 ```bash
 npx atillayalcin-ai-os graph query "HCI vs SAN TCO"
+npx atillayalcin-ai-os playbook render --domain DOM-D
 ```
+
+### OWASP ASI01/ASI02 Guards, EU AI Act + KVKK Receipts & AAIF (`guard-output`, `trace-audit`, `mcp-serve`, `a2a`)
+- **PostToolUse Injection Shield:** `npx atillayalcin-ai-os guard-output --self-test` (blocks EN/TR indirect prompt injection, MCP `<IMPORTANT>` poisoning, Base64 & Unicode stego).
+- **Compliance Receipt:** `npx atillayalcin-ai-os trace-audit --seal ADR.md --risk-tier high-risk --hitl-approver atilla.yalcin` (EU AI Act 2024/1689 + KVKK Art. 11 attestation).
+- **AAIF Native Stack:** `npx atillayalcin-ai-os mcp-serve` (8-tool stdio MCP server) and `npx atillayalcin-ai-os a2a cards` (`a2a/1.0` Agent Cards).
 
 ### Local Drive Knowledge Pool (`kb` & `/kb-search`)
 16-parallel local search across your synced Google Drive Gemini archive (`00 - Gemini Tum Sohbetler Indeksi.md` + `Sohbet_Arsivi/`) with `--title-only`, `--tail N`, and `--mask`.
 
 ```bash
-npx atillayalcin-ai-os kb search "v400" --tail 5 --mask
+npx atillayalcin-ai-os kb search "v500" --tail 5 --mask
 ```
 
 ### Google Antigravity Bridge (`install-antigravity`)
