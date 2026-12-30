@@ -1,4 +1,4 @@
-name: CI — Verify ATILLAYALCIN_AI_OS v325.0.0
+name: CI — Verify ATILLAYALCIN_AI_OS v500.0.0
 
 on:
   push:
@@ -27,21 +27,23 @@ jobs:
         with:
           node-version: "20"
 
-      - name: Verify package structure & V2 agent permissions
+      - name: Verify package structure, version sync & V2 agent permissions
         run: python scripts/verify_package.py
 
       - name: Verify auto-generated reference docs are in sync
         run: python scripts/generate_docs.py --check
 
-      - name: Run memory compactor & PII guardrail/hook self-tests
+      - name: Run memory compactor, OWASP ASI01/ASI02, Trust, Eval & Compliance self-tests
         run: |
           python scripts/memory_compact.py --self-test
           python scripts/pii_guardrail.py --self-test
           python scripts/pii_pretool_hook.py --self-test
+          python scripts/posttool_injection_guard.py --self-test
+          python scripts/guardrail_engine.py --self-test
           python scripts/eval_runner.py --self-test
           python scripts/trace_audit.py --self-test
 
-      - name: Syntax-check & run built-in Node CLI tests
+      - name: Syntax-check & run all built-in Node unit tests
         run: |
           node --check bin/cli.mjs
-          node --test tests/cli.test.mjs
+          npm test

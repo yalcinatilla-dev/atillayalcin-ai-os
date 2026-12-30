@@ -1,5 +1,5 @@
 {
-  "schema_version": "400.0.0",
+  "schema_version": "500.0.0",
   "policy": {
     "high_trust_threshold": 90,
     "low_trust_threshold": 70,
@@ -14,13 +14,13 @@
     "max_score": 100
   },
   "domains": {
-    "DOM-A": { "name": "Analiz & Adli Inceleme", "trust_score": 85, "last_active": "2026-12-26", "runs": 0, "spot_checks": 0, "failures": 0 },
-    "DOM-B": { "name": "Strateji & Nicel Degerlendirme", "trust_score": 88, "last_active": "2026-12-26", "runs": 0, "spot_checks": 0, "failures": 0 },
-    "DOM-C": { "name": "Icra & Operasyon", "trust_score": 85, "last_active": "2026-12-26", "runs": 0, "spot_checks": 0, "failures": 0 },
-    "DOM-D": { "name": "Satis, RFP & Muzakere", "trust_score": 82, "last_active": "2026-12-26", "runs": 0, "spot_checks": 0, "failures": 0 },
-    "DOM-E": { "name": "Altyapi, Cloud & Red Team", "trust_score": 84, "last_active": "2026-12-26", "runs": 0, "spot_checks": 0, "failures": 0 },
-    "DOM-F": { "name": "Urun, Yazilim & AI Muhendisligi", "trust_score": 91, "last_active": "2026-12-26", "runs": 0, "spot_checks": 0, "failures": 0 },
-    "DOM-G": { "name": "Yonetim, Finans & Buyume", "trust_score": 80, "last_active": "2026-12-26", "runs": 0, "spot_checks": 0, "failures": 0 },
-    "DOM-H": { "name": "Kisisel Verimlilik & Zihinsel Modeller", "trust_score": 90, "last_active": "2026-12-26", "runs": 0, "spot_checks": 0, "failures": 0 }
+    "DOM-A": { "name": "Analiz & Adli Inceleme", "trust_score": 85, "last_active": "2026-12-30", "runs": 0, "spot_checks": 0, "failures": 0, "models": {} },
+    "DOM-B": { "name": "Strateji & Nicel Degerlendirme", "trust_score": 88, "last_active": "2026-12-30", "runs": 0, "spot_checks": 0, "failures": 0, "models": {} },
+    "DOM-C": { "name": "Icra & Operasyon", "trust_score": 85, "last_active": "2026-12-30", "runs": 0, "spot_checks": 0, "failures": 0, "models": {} },
+    "DOM-D": { "name": "Satis, RFP & Muzakere", "trust_score": 82, "last_active": "2026-12-30", "runs": 0, "spot_checks": 0, "failures": 0, "models": {} },
+    "DOM-E": { "name": "Altyapi, Cloud & Red Team", "trust_score": 84, "last_active": "2026-12-30", "runs": 0, "spot_checks": 0, "failures": 0, "models": {} },
+    "DOM-F": { "name": "Urun, Yazilim & AI Muhendisligi", "trust_score": 91, "last_active": "2026-12-30", "runs": 0, "spot_checks": 0, "failures": 0, "models": {} },
+    "DOM-G": { "name": "Yonetim, Finans & Buyume", "trust_score": 80, "last_active": "2026-12-30", "runs": 0, "spot_checks": 0, "failures": 0, "models": {} },
+    "DOM-H": { "name": "Kisisel Verimlilik & Zihinsel Modeller", "trust_score": 90, "last_active": "2026-12-30", "runs": 0, "spot_checks": 0, "failures": 0, "models": {} }
   }
 }

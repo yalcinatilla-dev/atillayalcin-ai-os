@@ -9,9 +9,11 @@ import { fileURLToPath } from 'node:url';
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const CLI = path.resolve(__dirname, '..', 'bin', 'cli.mjs');
 
-test('CLI version prints v400.0.0', () => {
+const PKG_VERSION = JSON.parse(fs.readFileSync(path.resolve(__dirname, '..', 'package.json'), 'utf8')).version;
+
+test('CLI version matches package.json version', () => {
   const out = execFileSync(process.execPath, [CLI, 'version'], { encoding: 'utf8' });
-  assert.match(out, /400\.0\.0/);
+  assert.ok(out.includes(`v${PKG_VERSION}`), `Expected v${PKG_VERSION}, got ${out}`);
 });
 
 test('CLI install (--copy), check, doctor (--offline), and uninstall lifecycle', () => {
@@ -30,7 +32,7 @@ test('CLI install (--copy), check, doctor (--offline), and uninstall lifecycle',
     assert.match(checkOut, /Verified all 50 managed items/);
 
     const doctorOut = execFileSync(process.execPath, [CLI, 'doctor', '--offline', '--target', tmpDir], { encoding: 'utf8' });
-    assert.match(doctorOut, /ATILLAYALCIN_AI_OS v400\.0\.0 Diagnostics/);
+    assert.ok(doctorOut.includes(`ATILLAYALCIN_AI_OS v${PKG_VERSION} Diagnostics`), doctorOut);
     assert.match(doctorOut, /Critic Pin/);
     assert.match(doctorOut, /KnowledgePool/);
     assert.match(doctorOut, /Ollama\s+: skipped \(--offline\)/);
@@ -91,7 +93,7 @@ test('CLI mask and unmask roundtrip restores Turkish KVKK PII locally', () => {
   const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'aios-kvkk-'));
   try {
     const samplePath = path.join(tmpDir, 'teklif.txt');
-    const original = 'Tedarikci: Anadolu Veri Bilisim A.S. VKN: 1234567890 IBAN: TR33 0006 1005 1978 6457 8413 26 TCKN: 24681357910 E-posta: test@anadolu.com.tr';
+    const original = 'Tedarikci: Anadolu Veri Bilisim A.S. VKN: 1234567890 IBAN: TR33 0006 1005 1978 6457 8413 26 TCKN: 10000000146 SKU: 12345678901 E-posta: test@anadolu.com.tr';
     fs.writeFileSync(samplePath, original, 'utf8');
 
     const maskOut = execFileSync(process.execPath, [CLI, 'mask', samplePath], { encoding: 'utf8' });
@@ -100,7 +102,8 @@ test('CLI mask and unmask roundtrip restores Turkish KVKK PII locally', () => {
     const maskedPath = `${samplePath}.masked.txt`;
     const mapPath = `${samplePath}.kvkk-map.json`;
     const maskedContent = fs.readFileSync(maskedPath, 'utf8');
-    assert.doesNotMatch(maskedContent, /24681357910/);
+    assert.doesNotMatch(maskedContent, /10000000146/);
+    assert.match(maskedContent, /12345678901/); // Non-checksum 11-digit SKU must remain intact
     assert.doesNotMatch(maskedContent, /TR33 0006/);
     assert.match(maskedContent, /\[IBAN_1\]/);
     assert.match(maskedContent, /\[TCKN_1\]/);

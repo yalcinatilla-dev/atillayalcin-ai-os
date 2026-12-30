@@ -1,0 +1,431 @@
+{
+  "schema_version": "500.0.0",
+  "protocol": "a2a/1.0",
+  "standard": "Linux Foundation AAIF Agent2Agent",
+  "provider": {
+    "organization": "ATILLAYALCIN_AI_OS",
+    "url": "https://www.atillayalcin.ai"
+  },
+  "transports": {
+    "mcp_stdio": "npx atillayalcin-ai-os mcp-serve",
+    "cli": "npx atillayalcin-ai-os"
+  },
+  "security": {
+    "zeroTrustS04": true,
+    "kvkkReversibleMasking": true,
+    "owaspAgenticGuards": [
+      "ASI01",
+      "ASI02"
+    ],
+    "complianceFrameworks": [
+      "EU-AI-Act-2024/1689",
+      "KVKK-Art-11"
+    ],
+    "hashChainedTelemetry": true,
+    "promptExposure": "none"
+  },
+  "agents": [
+    {
+      "id": "orchestrator",
+      "name": "ATILLAYALCIN_AI_OS Sovereign Orchestrator",
+      "version": "500.0.0",
+      "domain": "S99/S100",
+      "description": "2-stage deterministic router, policy-driven TCO/TTC dispatcher, and human-approval governance coordinator.",
+      "capabilities": {
+        "streaming": false,
+        "statefulContextGraph": true,
+        "acePlaybooks": true,
+        "localTestTimeCompute": true,
+        "readOnly": false
+      },
+      "defaultInputModes": [
+        "text/plain",
+        "application/json"
+      ],
+      "defaultOutputModes": [
+        "text/markdown",
+        "application/json"
+      ],
+      "privacyTier": "tier0-aware",
+      "skills": [
+        {
+          "id": "aios-full-audit",
+          "command": "/full-audit"
+        },
+        {
+          "id": "aios-adr-log",
+          "command": "/adr-log"
+        },
+        {
+          "id": "aios-adr-seal",
+          "command": "/adr-seal"
+        },
+        {
+          "id": "aios-memory-compact",
+          "command": "/memory-compact"
+        },
+        {
+          "id": "aios-kb-search",
+          "command": "/kb-search"
+        }
+      ]
+    },
+    {
+      "id": "critic",
+      "name": "Cross-Model Zero-Trust Critic",
+      "version": "500.0.0",
+      "domain": "ZERO-TRUST-GATE",
+      "description": "Read-only Anti-Confirmation, Red-Team, and S04 hallucination auditor (edit: deny, zero simulation).",
+      "capabilities": {
+        "streaming": false,
+        "statefulContextGraph": true,
+        "acePlaybooks": true,
+        "localTestTimeCompute": true,
+        "readOnly": true
+      },
+      "defaultInputModes": [
+        "text/plain",
+        "application/json"
+      ],
+      "defaultOutputModes": [
+        "text/markdown",
+        "application/json"
+      ],
+      "privacyTier": "tier0-local-critic",
+      "skills": [
+        {
+          "id": "aios-devil",
+          "command": "/devil"
+        },
+        {
+          "id": "aios-red-team",
+          "command": "/red-team"
+        },
+        {
+          "id": "aios-audit",
+          "command": "/audit"
+        },
+        {
+          "id": "aios-trace-audit",
+          "command": "/trace-audit"
+        }
+      ]
+    },
+    {
+      "id": "dom-a-analyst",
+      "name": "DOM-A Forensic & First-Principles Analyst",
+      "version": "500.0.0",
+      "domain": "DOM-A",
+      "description": "Deep forensic analysis, root-cause decomposition, steelmanning, and logic verification.",
+      "capabilities": {
+        "streaming": false,
+        "statefulContextGraph": true,
+        "acePlaybooks": true,
+        "localTestTimeCompute": true,
+        "readOnly": false
+      },
+      "defaultInputModes": [
+        "text/plain",
+        "application/json"
+      ],
+      "defaultOutputModes": [
+        "text/markdown",
+        "application/json"
+      ],
+      "privacyTier": "tier0-aware",
+      "skills": [
+        {
+          "id": "aios-devil",
+          "command": "/devil"
+        },
+        {
+          "id": "aios-risk",
+          "command": "/risk"
+        },
+        {
+          "id": "aios-tradeoff",
+          "command": "/tradeoff"
+        },
+        {
+          "id": "aios-trace-audit",
+          "command": "/trace-audit"
+        }
+      ]
+    },
+    {
+      "id": "dom-b-strategist",
+      "name": "DOM-B Enterprise BoM & TCO Strategist",
+      "version": "500.0.0",
+      "domain": "DOM-B",
+      "description": "3-5 year CAPEX/OPEX TCO modeling, field-deployable BoM validation, and vendor lock-in disruption.",
+      "capabilities": {
+        "streaming": false,
+        "statefulContextGraph": true,
+        "acePlaybooks": true,
+        "localTestTimeCompute": true,
+        "readOnly": false
+      },
+      "defaultInputModes": [
+        "text/plain",
+        "application/json"
+      ],
+      "defaultOutputModes": [
+        "text/markdown",
+        "application/json"
+      ],
+      "privacyTier": "tier0-aware",
+      "skills": [
+        {
+          "id": "aios-bom",
+          "command": "/bom"
+        },
+        {
+          "id": "aios-tco",
+          "command": "/tco"
+        },
+        {
+          "id": "aios-tradeoff",
+          "command": "/tradeoff"
+        },
+        {
+          "id": "aios-audit",
+          "command": "/audit"
+        },
+        {
+          "id": "aios-deal-desk",
+          "command": "/deal-desk"
+        }
+      ]
+    },
+    {
+      "id": "dom-c-ops",
+      "name": "DOM-C Delivery & Operations Governor",
+      "version": "500.0.0",
+      "domain": "DOM-C",
+      "description": "PRD specification, operational risk matrices, runbook governance, and execution checklists.",
+      "capabilities": {
+        "streaming": false,
+        "statefulContextGraph": true,
+        "acePlaybooks": true,
+        "localTestTimeCompute": true,
+        "readOnly": false
+      },
+      "defaultInputModes": [
+        "text/plain",
+        "application/json"
+      ],
+      "defaultOutputModes": [
+        "text/markdown",
+        "application/json"
+      ],
+      "privacyTier": "tier1-local-default",
+      "skills": [
+        {
+          "id": "aios-prd",
+          "command": "/prd"
+        },
+        {
+          "id": "aios-risk",
+          "command": "/risk"
+        },
+        {
+          "id": "aios-adr-log",
+          "command": "/adr-log"
+        }
+      ]
+    },
+    {
+      "id": "dom-d-sales-rfp",
+      "name": "DOM-D RFP Shredder & Enterprise Deal-Desk",
+      "version": "500.0.0",
+      "domain": "DOM-D",
+      "description": "Zero-exfiltration RFQ/RFP shredding, spec-lock trap detection, MEDDPICC scoring, and BATNA negotiation matrices.",
+      "capabilities": {
+        "streaming": false,
+        "statefulContextGraph": true,
+        "acePlaybooks": true,
+        "localTestTimeCompute": true,
+        "readOnly": false
+      },
+      "defaultInputModes": [
+        "text/plain",
+        "application/json"
+      ],
+      "defaultOutputModes": [
+        "text/markdown",
+        "application/json"
+      ],
+      "privacyTier": "tier0-strict-local",
+      "skills": [
+        {
+          "id": "aios-rfp-shred",
+          "command": "/rfp-shred"
+        },
+        {
+          "id": "aios-meddpicc",
+          "command": "/meddpicc"
+        },
+        {
+          "id": "aios-batna-matrix",
+          "command": "/batna-matrix"
+        },
+        {
+          "id": "aios-deal-desk",
+          "command": "/deal-desk"
+        }
+      ]
+    },
+    {
+      "id": "dom-e-infra-sec",
+      "name": "DOM-E Infrastructure & Zero-Trust Security Architect",
+      "version": "500.0.0",
+      "domain": "DOM-E",
+      "description": "10-dimensional architecture review, STRIDE threat modeling, Zero-Trust segmentation, and OWASP Agentic defense.",
+      "capabilities": {
+        "streaming": false,
+        "statefulContextGraph": true,
+        "acePlaybooks": true,
+        "localTestTimeCompute": true,
+        "readOnly": false
+      },
+      "defaultInputModes": [
+        "text/plain",
+        "application/json"
+      ],
+      "defaultOutputModes": [
+        "text/markdown",
+        "application/json"
+      ],
+      "privacyTier": "tier0-aware",
+      "skills": [
+        {
+          "id": "aios-arch-review",
+          "command": "/arch-review"
+        },
+        {
+          "id": "aios-threat-model",
+          "command": "/threat-model"
+        },
+        {
+          "id": "aios-zero-trust",
+          "command": "/zero-trust"
+        },
+        {
+          "id": "aios-red-team",
+          "command": "/red-team"
+        }
+      ]
+    },
+    {
+      "id": "dom-f-ai-eng",
+      "name": "DOM-F AI Engineering & Eval Specialist",
+      "version": "500.0.0",
+      "domain": "DOM-F",
+      "description": "Prompt/context engineering, RAG auditing, Eval-Driven Development (EDD) packs, and local Ollama Model Arena benchmarks.",
+      "capabilities": {
+        "streaming": false,
+        "statefulContextGraph": true,
+        "acePlaybooks": true,
+        "localTestTimeCompute": true,
+        "readOnly": false
+      },
+      "defaultInputModes": [
+        "text/plain",
+        "application/json"
+      ],
+      "defaultOutputModes": [
+        "text/markdown",
+        "application/json"
+      ],
+      "privacyTier": "tier1-local-default",
+      "skills": [
+        {
+          "id": "aios-prompt-eval",
+          "command": "/prompt-eval"
+        },
+        {
+          "id": "aios-rag-audit",
+          "command": "/rag-audit"
+        },
+        {
+          "id": "aios-eval-builder",
+          "command": "/eval-builder"
+        },
+        {
+          "id": "aios-model-arena",
+          "command": "/model-arena"
+        }
+      ]
+    },
+    {
+      "id": "dom-g-exec-fin",
+      "name": "DOM-G Executive Finance & Board Strategist",
+      "version": "500.0.0",
+      "domain": "DOM-G",
+      "description": "C-level ROI narratives, board decision decks, and 90-day enterprise GTM playbooks.",
+      "capabilities": {
+        "streaming": false,
+        "statefulContextGraph": true,
+        "acePlaybooks": true,
+        "localTestTimeCompute": true,
+        "readOnly": false
+      },
+      "defaultInputModes": [
+        "text/plain",
+        "application/json"
+      ],
+      "defaultOutputModes": [
+        "text/markdown",
+        "application/json"
+      ],
+      "privacyTier": "tier0-aware",
+      "skills": [
+        {
+          "id": "aios-board-deck",
+          "command": "/board-deck"
+        },
+        {
+          "id": "aios-exec-deck",
+          "command": "/exec-deck"
+        },
+        {
+          "id": "aios-gtm-play",
+          "command": "/gtm-play"
+        }
+      ]
+    },
+    {
+      "id": "dom-h-clarity",
+      "name": "DOM-H Executive Clarity & Context Distiller",
+      "version": "500.0.0",
+      "domain": "DOM-H",
+      "description": "Anti-jargon synthesis, structured memory compaction, and high-signal executive summaries.",
+      "capabilities": {
+        "streaming": false,
+        "statefulContextGraph": true,
+        "acePlaybooks": true,
+        "localTestTimeCompute": true,
+        "readOnly": false
+      },
+      "defaultInputModes": [
+        "text/plain",
+        "application/json"
+      ],
+      "defaultOutputModes": [
+        "text/markdown",
+        "application/json"
+      ],
+      "privacyTier": "tier1-local-default",
+      "skills": [
+        {
+          "id": "aios-memory-compact",
+          "command": "/memory-compact"
+        },
+        {
+          "id": "aios-kb-search",
+          "command": "/kb-search"
+        }
+      ]
+    }
+  ]
+}

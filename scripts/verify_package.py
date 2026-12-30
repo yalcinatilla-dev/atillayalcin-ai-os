@@ -77,9 +77,12 @@ def check_commands():
 
 def check_core_files():
     required = [
+        "AGENTS.md",
         "GEMINI.md",
+        "a2a/agent-cards.json",
         "policies/trust_decay.json",
         "policies/routing_matrix.yaml",
+        "policies/mcp_allowlist.json",
         "adr/ADR-0001-v400-deterministic-runtime.md",
         "team.yaml",
         "team/AGENTS.md",
@@ -98,18 +101,26 @@ def check_core_files():
         "scripts/memory_compact.py",
         "scripts/pii_guardrail.py",
         "scripts/pii_pretool_hook.py",
+        "scripts/posttool_injection_guard.py",
         "examples/evals/README.md",
         "examples/evals/starter-enterprise-eval.jsonl",
+        "examples/evals/v500-behavioral-eval.jsonl",
+        "lib/a2a-cards.mjs",
         "lib/antigravity-bridge.mjs",
         "lib/context-graph.mjs",
         "lib/knowledge-pool.mjs",
+        "lib/mcp-server.mjs",
         "lib/model-router.mjs",
+        "lib/playbook-curator.mjs",
         "scripts/trace_audit.py",
         "scripts/eval_runner.py",
         "tests/antigravity-bridge.test.mjs",
         "tests/cli.test.mjs",
         "tests/knowledge-pool.test.mjs",
         "tests/v400-runtime.test.mjs",
+        "tests/v401-hardening.test.mjs",
+        "tests/v410-architecture.test.mjs",
+        "tests/v500-enterprise.test.mjs",
         "examples/opencode.mcp.json",
         "examples/automations.yaml",
         "examples/field-test-prompts.md",
@@ -134,7 +145,9 @@ def check_core_files():
             fail(f"Missing required file: {rel}")
     for jf in [
         "package.json",
+        "a2a/agent-cards.json",
         "policies/trust_decay.json",
+        "policies/mcp_allowlist.json",
         "examples/opencode.ollama.json",
         "examples/opencode.hybrid-critic.json",
         "examples/opencode.adversarial-swarm.json",
@@ -152,12 +165,38 @@ def check_run_state():
     print("[OK] Verified run_state.py syntax.")
 
 def check_pii_guardrails():
-    for rel in ["scripts/pii_guardrail.py", "scripts/pii_pretool_hook.py", "scripts/guardrail_engine.py"]:
+    for rel in [
+        "scripts/pii_guardrail.py",
+        "scripts/pii_pretool_hook.py",
+        "scripts/posttool_injection_guard.py",
+        "scripts/guardrail_engine.py",
+        "scripts/eval_runner.py",
+        "scripts/trace_audit.py",
+    ]:
         script = os.path.join(ROOT, rel)
         res = subprocess.run([sys.executable, script, "--self-test"], capture_output=True, text=True)
         if res.returncode != 0:
             fail(f"{rel} self-test failed: {res.stderr}")
         print(res.stdout.strip())
+
+def check_version_sync():
+    pkg_version = json.load(open(os.path.join(ROOT, "package.json"), encoding="utf-8"))["version"]
+    checks = [
+        ("AGENTS.md", f"v{pkg_version}"),
+        ("GEMINI.md", f"v{pkg_version}"),
+        ("README.md", f"v{pkg_version}"),
+        ("policies/routing_matrix.yaml", f'version: "{pkg_version}"'),
+    ]
+    for rel, needle in checks:
+        content = open(os.path.join(ROOT, rel), encoding="utf-8").read()
+        if needle not in content:
+            fail(f"Version drift in {rel}: expected '{needle}'")
+    readme_text = open(os.path.join(ROOT, "README.md"), encoding="utf-8").read()
+    fence_count = sum(1 for line in readme_text.splitlines() if line.strip().startswith("```"))
+    if fence_count % 2 != 0:
+        fail(f"README.md has unbalanced markdown code fences ({fence_count})")
+    print(f"[OK] Verified single-source version sync (v{pkg_version}) and balanced README fences.")
+    return pkg_version
 
 if __name__ == "__main__":
     check_agents()
@@ -166,4 +205,5 @@ if __name__ == "__main__":
     check_core_files()
     check_run_state()
     check_pii_guardrails()
-    print("[PASS] ATILLAYALCIN_AI_OS v400.0.0 package verification succeeded.")
+    pkg_ver = check_version_sync()
+    print(f"[PASS] ATILLAYALCIN_AI_OS v{pkg_ver} package verification succeeded.")

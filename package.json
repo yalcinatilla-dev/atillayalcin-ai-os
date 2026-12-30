@@ -1,18 +1,20 @@
 {
   "name": "atillayalcin-ai-os",
-  "version": "400.0.1",
-  "description": "ATILLAYALCIN_AI_OS v400.0.0 — Autonomous & Verifiable Local-First Multi-Agent OS (OpenCode 2.x + Antigravity Bridge, Dynamic Context Graph, Deterministic Trust & Decay Engine, Tier-0/1/2 Privacy & TCO Router, Local Drive Knowledge Pool)",
+  "version": "500.0.0",
+  "description": "ATILLAYALCIN_AI_OS v500.0.0 — Sovereign Enterprise Multi-Agent OS (Hash-Chained JSONL Telemetry, (Domain,Model) Trust, EU AI Act + KVKK Art. 11 Compliance Receipts, 4-Track Behavioral Evals, State-Aware Context Graph, ACE Playbooks, Tier-1.5 Local TTC, Native MCP & A2A)",
   "type": "module",
   "bin": {
     "atillayalcin-ai-os": "bin/cli.mjs"
   },
   "files": [
+    "AGENTS.md",
     "CHANGELOG.md",
     "GEMINI.md",
     "LICENSE",
     "README.md",
     "SECURITY.md",
     "THIRD_PARTY_NOTICES.md",
+    "a2a/",
     "adr/",
     "agents/",
     "bin/",
@@ -40,6 +42,9 @@
     "pii:test": "python3 scripts/pii_guardrail.py --self-test",
     "init:ollama": "node bin/cli.mjs init-ollama",
     "pii:hook-test": "python3 scripts/pii_pretool_hook.py --self-test",
+    "injection:hook-test": "python3 scripts/posttool_injection_guard.py --self-test",
+    "mcp:serve": "node bin/cli.mjs mcp-serve",
+    "trust:verify-chain": "python scripts/guardrail_engine.py verify-chain --json",
     "eval:self-test": "python scripts/eval_runner.py --self-test",
     "trace:self-test": "python scripts/trace_audit.py --self-test",
     "guardrail:self-test": "python scripts/guardrail_engine.py --self-test"

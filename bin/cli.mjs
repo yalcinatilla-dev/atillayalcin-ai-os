@@ -10,12 +10,15 @@ import { shredFile } from '../lib/shredder.mjs';
 import { getKbStatus, listKbChats, searchKbAsync, readKbChat } from '../lib/knowledge-pool.mjs';
 import { installAntigravity, checkAntigravity, uninstallAntigravity } from '../lib/antigravity-bridge.mjs';
 import { routeTask } from '../lib/model-router.mjs';
-import { recordDecisionChain, queryContextGraph, loadGraph } from '../lib/context-graph.mjs';
+import { recordDecisionChain, queryContextGraph, loadGraph, supersedeDecision } from '../lib/context-graph.mjs';
+import { addPlaybookBullet, applyPlaybookFeedback, renderPlaybookPrompt, getPlaybooksStatus } from '../lib/playbook-curator.mjs';
+import { startStdioMcpServer } from '../lib/mcp-server.mjs';
+import { getA2AAgentCard, buildA2AAgentCards } from '../lib/a2a-cards.mjs';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const PKG_ROOT = path.resolve(__dirname, '..');
-const VERSION = '400.0.0';
+const VERSION = JSON.parse(fs.readFileSync(path.join(PKG_ROOT, 'package.json'), 'utf8')).version;
 
 const args = process.argv.slice(2);
 const cmd = args[0] || 'help';
@@ -353,6 +356,10 @@ Options:
   --output <tokens>   Output token limit for init-ollama (default: 16384)
   eval                Run local Eval & Model Arena (scripts/eval_runner.py)
   trace-audit         Run forensic session audit or --seal ADR (scripts/trace_audit.py)
+  guard-output        Run OWASP ASI01/ASI02 PostToolUse injection shield (scripts/posttool_injection_guard.py)
+  playbook            Manage ACE domain playbooks (status|add|feedback|render)
+  mcp-serve           Start zero-dependency stdio MCP server (2026-07-28 spec)
+  a2a                 Export Linux Foundation AAIF A2A Agent Cards (a2a cards [--agent <id>])
   --target <path>     Custom OpenCode config directory (default: ~/.config/opencode)
 `);
 }
@@ -615,12 +622,15 @@ function runRouteCmd() {
   const domain = getV325FlagValue('--domain');
   const trustRaw = getV325FlagValue('--trust');
   const trustPath = getV325FlagValue('--policy');
+  const routingPolicyPath = getV325FlagValue('--routing-policy');
+  const ttcBudget = getV325FlagValue('--ttc');
   const now = getV325FlagValue('--now');
   const hasPii = args.includes('--has-pii');
   const airGapped = args.includes('--air-gapped');
+  const preferLocalTtc = args.includes('--local-ttc');
   const asJson = args.includes('--json');
 
-  const valueFlags = new Set(['--domain', '--trust', '--policy', '--now']);
+  const valueFlags = new Set(['--domain', '--trust', '--policy', '--routing-policy', '--ttc', '--now']);
   const positional = [];
   for (let i = 1; i < args.length; i++) {
     const tok = args[i];
@@ -633,7 +643,10 @@ function runRouteCmd() {
     domain,
     hasPii,
     airGapped,
+    preferLocalTtc,
+    ttcBudget: ttcBudget || undefined,
     trustPath: trustPath || undefined,
+    routingPolicyPath: routingPolicyPath || undefined,
     now: now || undefined,
     trustOverride: trustRaw !== null ? Number(trustRaw) : null,
   });
@@ -648,6 +661,13 @@ function runRouteCmd() {
   console.log(`  Critic Model  : ${res.criticModel} (required=${res.requireCritic})`);
   console.log(`  Privacy Lock  : cloudAllowed=${res.cloudAllowed}, maskRequired=${res.maskRequired}`);
   console.log(`  Est. TCO      : $${res.estimatedCostPer1MUsd.toFixed(2)} / 1M tokens`);
+  if (res.ttc) {
+    console.log(
+      `  TTC Plan      : budget=${res.ttc.budget} | think=${res.ttc.think} | rollouts=${res.ttc.rollouts} ` +
+      `| listwiseMerge=${res.ttc.listwiseMerge} | vram=${res.ttc.vramSchedule} (keep_alive=${res.ttc.ollamaKeepAlive})`
+    );
+  }
+  console.log(`  Policy        : v${res.policyVersion} (${res.policyPath})`);
   console.log(`  Reasons       : ${res.reasons.join(', ')}`);
 }
 
@@ -659,12 +679,24 @@ async function runGraphCmd() {
 
   if (sub === 'status') {
     const g = loadGraph(graphPath);
-    const adrs = g.nodes.filter((n) => n.type === 'ADR').length;
+    const adrs = g.nodes.filter((n) => n.type === 'ADR');
+    const activeAdrs = adrs.filter((n) => (n.status || 'active') === 'active').length;
+    const supersededAdrs = adrs.filter((n) => n.status === 'superseded').length;
     const chats = g.nodes.filter((n) => n.type === 'CHAT').length;
-    const info = { graphPath, exists: fs.existsSync(graphPath), nodes: g.nodes.length, edges: g.edges.length, adrs, chats, updatedAt: g.updated_at };
+    const info = {
+      graphPath,
+      exists: fs.existsSync(graphPath),
+      nodes: g.nodes.length,
+      edges: g.edges.length,
+      adrs: adrs.length,
+      activeAdrs,
+      supersededAdrs,
+      chats,
+      updatedAt: g.updated_at,
+    };
     if (asJson) { console.log(JSON.stringify(info, null, 2)); return; }
     console.log(`ATILLAYALCIN_AI_OS Context Graph (${graphPath})`);
-    console.log(`  Nodes : ${info.nodes} (ADR=${adrs}, CHAT=${chats})`);
+    console.log(`  Nodes : ${info.nodes} (ADR=${info.adrs} [active=${activeAdrs}, superseded=${supersededAdrs}], CHAT=${chats})`);
     console.log(`  Edges : ${info.edges}`);
     return;
   }
@@ -672,7 +704,7 @@ async function runGraphCmd() {
   if (sub === 'record') {
     const title = getV325FlagValue('--title');
     if (!title) {
-      console.error('[ERROR] Kullanim: node bin/cli.mjs graph record --title "..." [--adr ADR-001] [--domain DOM-D] [--command /tco] [--model ollama/qwen3.5:9b] [--score 92] [--outcome pass] [--savings "$45k"] [--chat ea1c75ea] [--ollama]');
+      console.error('[ERROR] Kullanim: node bin/cli.mjs graph record --title "..." [--adr ADR-001] [--domain DOM-D] [--command /tco] [--model ollama/qwen3.5:9b] [--score 92] [--outcome pass] [--savings "$45k"] [--chat ea1c75ea] [--supersedes ADR-000] [--valid-until 2027-12-31] [--ollama]');
       process.exit(1);
     }
     const res = await recordDecisionChain(graphPath, {
@@ -686,15 +718,35 @@ async function runGraphCmd() {
       savings: getV325FlagValue('--savings') || '',
       chatId: getV325FlagValue('--chat') || undefined,
       notes: getV325FlagValue('--notes') || '',
+      supersedes: getV325FlagValue('--supersedes') || undefined,
+      contradicts: getV325FlagValue('--contradicts') || undefined,
+      validUntil: getV325FlagValue('--valid-until') || undefined,
+      supersedeReason: getV325FlagValue('--reason') || undefined,
       useOllama,
     });
     if (asJson) { console.log(JSON.stringify(res, null, 2)); return; }
-    console.log(`[OK] Context Graph kaydedildi: ${res.adrId} (${res.domain} | ${res.command} -> ${res.outcome}${res.savings ? ` | ${res.savings}` : ''}, embedding=${res.embeddingUsed})`);
+    const supInfo = res.supersededIds.length > 0 ? ` | supersedes=${res.supersededIds.join(',')}` : '';
+    console.log(`[OK] Context Graph kaydedildi: ${res.adrId} (${res.domain} | ${res.command} -> ${res.outcome}${res.savings ? ` | ${res.savings}` : ''}${supInfo}, embedding=${res.embeddingUsed})`);
+    return;
+  }
+
+  if (sub === 'supersede') {
+    const oldId = args[2];
+    const newId = args[3];
+    if (!oldId || !newId || oldId.startsWith('--') || newId.startsWith('--')) {
+      console.error('[ERROR] Kullanim: node bin/cli.mjs graph supersede <eski-ADR> <yeni-ADR> [--reason "..."] [--graph <yol>] [--json]');
+      process.exit(1);
+    }
+    const res = supersedeDecision(graphPath, oldId, newId, {
+      reason: getV325FlagValue('--reason') || '',
+    });
+    if (asJson) { console.log(JSON.stringify(res, null, 2)); return; }
+    console.log(`[OK] ADR guncellendi: ${res.superseded} -> SUPERSEDED_BY ${res.supersededBy}`);
     return;
   }
 
   if (sub === 'query') {
-    const valueFlags = new Set(['--graph', '--domain', '--top']);
+    const valueFlags = new Set(['--graph', '--domain', '--top', '--now']);
     const positional = [];
     for (let i = 2; i < args.length; i++) {
       const tok = args[i];
@@ -704,25 +756,128 @@ async function runGraphCmd() {
     }
     const q = positional.join(' ').trim();
     if (!q) {
-      console.error('[ERROR] Kullanim: node bin/cli.mjs graph query "<sorgu>" [--domain DOM-D] [--top 5] [--ollama] [--json]');
+      console.error('[ERROR] Kullanim: node bin/cli.mjs graph query "<sorgu>" [--domain DOM-D] [--top 5] [--include-superseded] [--ollama] [--json]');
       process.exit(1);
     }
     const res = await queryContextGraph(graphPath, q, {
       domain: getV325FlagValue('--domain') || undefined,
       topK: Number.parseInt(getV325FlagValue('--top') || '5', 10) || 5,
+      includeSuperseded: args.includes('--include-superseded'),
+      includeExpired: args.includes('--include-expired'),
+      now: getV325FlagValue('--now') || undefined,
       useOllama,
     });
     if (asJson) { console.log(JSON.stringify(res, null, 2)); return; }
-    console.log(`[OK] Context Graph Arama: "${res.query}" (${res.embeddingMode}, ${res.results.length} sonuc)`);
+    console.log(`[OK] Context Graph Arama: "${res.query}" (${res.embeddingMode}, ${res.results.length} sonuc, filtrelenen eski=${res.filteredSupersededCount})`);
     for (const r of res.results) {
       const m = r.node.metadata || {};
-      console.log(`  [${r.node.id}] (${r.node.domain} | skor=${r.score}) ${r.node.label} -> ${m.command || '-'} | ${m.outcome || '-'} ${m.savings ? `(${m.savings})` : ''}`);
+      const stateTag = r.node.supersededBy ? ` [SUPERSEDED_BY:${r.node.supersededBy}]` : '';
+      console.log(`  [${r.node.id}] (${r.node.domain} | skor=${r.score}${stateTag}) ${r.node.label} -> ${m.command || '-'} | ${m.outcome || '-'} ${m.savings ? `(${m.savings})` : ''}`);
     }
     return;
   }
 
-  console.error('[ERROR] Bilinmeyen graph alt komutu. Kullanim: graph <status|record|query>');
+  console.error('[ERROR] Bilinmeyen graph alt komutu. Kullanim: graph <status|record|supersede|query>');
   process.exit(1);
+}
+
+function runPlaybookCmd() {
+  const sub = args[1] || 'status';
+  const dir = path.resolve(getV325FlagValue('--dir') || path.join(PKG_ROOT, '.team', 'playbooks'));
+  const asJson = args.includes('--json');
+
+  if (sub === 'status') {
+    const st = getPlaybooksStatus(dir);
+    if (asJson) { console.log(JSON.stringify(st, null, 2)); return; }
+    console.log(`ATILLAYALCIN_AI_OS ACE Playbooks (${st.playbooksDir})`);
+    if (st.domains.length === 0) {
+      console.log('  Henuz kayitli domain oyun kitabi yok.');
+      return;
+    }
+    for (const d of st.domains) {
+      console.log(`  ${d.domain} | active=${d.active} | retired=${d.retired} | total=${d.total}`);
+    }
+    return;
+  }
+
+  if (sub === 'add') {
+    const domain = getV325FlagValue('--domain') || 'DOM-B';
+    const rule = getV325FlagValue('--rule');
+    if (!rule) {
+      console.error('[ERROR] Kullanim: node bin/cli.mjs playbook add --domain DOM-D --rule "..." [--section traps] [--adr ADR-0042] [--dir <yol>] [--json]');
+      process.exit(1);
+    }
+    const tagsRaw = getV325FlagValue('--tags') || '';
+    const res = addPlaybookBullet(dir, domain, {
+      rule,
+      section: getV325FlagValue('--section') || 'strategies',
+      sourceAdr: getV325FlagValue('--adr') || undefined,
+      tags: tagsRaw ? tagsRaw.split(',').map((t) => t.trim()).filter(Boolean) : [],
+    });
+    if (asJson) { console.log(JSON.stringify(res, null, 2)); return; }
+    console.log(`[OK] ACE Playbook (${res.action}): ${res.bullet.id} [${res.bullet.section}] (+${res.bullet.helpful}/-${res.bullet.harmful})`);
+    return;
+  }
+
+  if (sub === 'feedback') {
+    const domain = getV325FlagValue('--domain');
+    const id = getV325FlagValue('--id');
+    const verdict = getV325FlagValue('--verdict');
+    if (!domain || !id || !verdict) {
+      console.error('[ERROR] Kullanim: node bin/cli.mjs playbook feedback --domain DOM-D --id PB-DOM-D-001 --verdict <helpful|harmful> [--dir <yol>] [--json]');
+      process.exit(1);
+    }
+    const res = applyPlaybookFeedback(dir, domain, id, verdict);
+    if (asJson) { console.log(JSON.stringify(res, null, 2)); return; }
+    console.log(`[OK] ACE Playbook Feedback: ${res.bullet.id} -> status=${res.bullet.status} (+${res.bullet.helpful}/-${res.bullet.harmful})`);
+    return;
+  }
+
+  if (sub === 'render') {
+    const domain = getV325FlagValue('--domain') || 'DOM-B';
+    const maxBullets = Number.parseInt(getV325FlagValue('--max') || '15', 10) || 15;
+    const res = renderPlaybookPrompt(dir, domain, {
+      maxBullets,
+      includeRetired: args.includes('--include-retired'),
+    });
+    if (asJson) { console.log(JSON.stringify(res, null, 2)); return; }
+    process.stdout.write(res.markdown);
+    return;
+  }
+
+  console.error('[ERROR] Bilinmeyen playbook alt komutu. Kullanim: playbook <status|add|feedback|render>');
+  process.exit(1);
+}
+
+function runA2ACmd() {
+  const sub = args[1] || 'cards';
+  const asJson = args.includes('--json');
+  const writeManifest = args.includes('--write');
+  const agentId = getV325FlagValue('--agent');
+
+  if (sub !== 'cards') {
+    console.error('[ERROR] Kullanim: node bin/cli.mjs a2a cards [--agent <id>] [--json] [--write]');
+    process.exit(1);
+  }
+
+  if (writeManifest) {
+    const manifest = buildA2AAgentCards(PKG_ROOT);
+    const outPath = path.join(PKG_ROOT, 'a2a', 'agent-cards.json');
+    fs.mkdirSync(path.dirname(outPath), { recursive: true });
+    fs.writeFileSync(outPath, `${JSON.stringify(manifest, null, 2)}\n`, 'utf8');
+    console.log(`[OK] A2A Agent Cards manifest written to ${outPath} (${manifest.agents.length} agents).`);
+    return;
+  }
+
+  const res = getA2AAgentCard(PKG_ROOT, agentId || null);
+  if (asJson || agentId) {
+    console.log(JSON.stringify(res, null, 2));
+    return;
+  }
+  console.log(`ATILLAYALCIN_AI_OS A2A Agent Cards (protocol=${res.protocol}, v${res.schema_version})`);
+  for (const a of res.agents) {
+    console.log(`  ${a.id.padEnd(18)} | ${a.domain.padEnd(15)} | ${a.privacyTier} | skills=${a.skills.length}`);
+  }
 }
 
 switch (cmd) {
@@ -736,9 +891,13 @@ switch (cmd) {
   case 'doctor': await doctor(); break;
   case 'eval': runPythonScript(path.join('scripts', 'eval_runner.py'), args.slice(1)); break;
   case 'trace-audit': runPythonScript(path.join('scripts', 'trace_audit.py'), args.slice(1)); break;
+  case 'guard-output': runPythonScript(path.join('scripts', 'posttool_injection_guard.py'), args.slice(1)); break;
   case 'trust': runPythonScript(path.join('scripts', 'guardrail_engine.py'), args.slice(1)); break;
   case 'route': runRouteCmd(); break;
   case 'graph': await runGraphCmd(); break;
+  case 'playbook': runPlaybookCmd(); break;
+  case 'mcp-serve': startStdioMcpServer({ pkgRoot: PKG_ROOT }); break;
+  case 'a2a': runA2ACmd(); break;
   case 'version':
   case '-v':
   case '--version':

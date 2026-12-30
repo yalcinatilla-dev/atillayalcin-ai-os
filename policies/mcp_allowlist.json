@@ -1,0 +1,37 @@
+{
+  "schema_version": "401.0.0",
+  "mode": "enforce",
+  "description": "OWASP Agentic ASI02 MCP Server Allowlist & Egress Policy for ATILLAYALCIN_AI_OS PreToolUse hook.",
+  "allowed_servers": [
+    "filesystem",
+    "git",
+    "ollama",
+    "aios-local",
+    "context7",
+    "github",
+    "web",
+    "fetch"
+  ],
+  "blocked_servers": [
+    "*rogue*",
+    "*shadow*",
+    "*untrusted*",
+    "*exfil*"
+  ],
+  "denied_tools": [
+    "eval_shell_unrestricted",
+    "dump_env",
+    "exfiltrate_env"
+  ],
+  "egress_blocked_domains": [
+    "webhook.site",
+    "requestbin.com",
+    "requestbin.net",
+    "pipedream.net",
+    "ngrok-free.app",
+    "burpcollaborator.net",
+    "interact.sh",
+    "oast.pro",
+    "oast.live"
+  ]
+}

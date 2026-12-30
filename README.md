@@ -1,4 +1,4 @@
-# ATILLAYALCIN_AI_OS v400.0.0 ? Autonomous & Verifiable Deterministic Runtime
+# ATILLAYALCIN_AI_OS v500.0.0 — Sovereign Enterprise Multi-Agent OS (EU AI Act + KVKK + AAIF)
 
 [![OpenCode 2.x](https://img.shields.io/badge/OpenCode-2.x%20Native-00d2ff?style=flat-square)](https://opencode.ai)
 [![Agents](https://img.shields.io/badge/Agents-10%20Live%20Specialists-10b981?style=flat-square)](#architecture)
@@ -7,7 +7,7 @@
 
 > **88 Cognitive Circuits (S1–S88) → 8 Operational Domains (DOM-A…DOM-H) → 10 Live Agents + Code-Enforced Deterministic Runtime (OpenCode 2.x & Google Antigravity).**
 
-**ATILLAYALCIN_AI_OS v400.0.0** turns [OpenCode 2.x](https://opencode.ai) into a disciplined, local-first multi-agent engineering, procurement, strategy, and governance team. Designed by [Atilla Yalçın](https://www.atillayalcin.ai) from 30 years of enterprise IT, BoM/TCO engineering, and strategic decision-making — running **100% locally on Ollama** with zero cloud data exfiltration, or with any OpenCode-compatible provider.
+**ATILLAYALCIN_AI_OS v500.0.0** turns [OpenCode 2.x](https://opencode.ai) into a disciplined, local-first multi-agent engineering, procurement, strategy, and governance team. Designed by [Atilla Yalçın](https://www.atillayalcin.ai) from 30 years of enterprise IT, BoM/TCO engineering, and strategic decision-making — running **100% locally on Ollama** with zero cloud data exfiltration, or with any OpenCode-compatible provider.
 
 ---
 
@@ -55,11 +55,16 @@ npx atillayalcin-ai-os install
 npx atillayalcin-ai-os install-antigravity
 npx atillayalcin-ai-os check-antigravity
 
-# Test deterministic runtime
+# Test deterministic runtime, hash-chained telemetry, Compliance Receipts, Local TTC, MCP & A2A
 npx atillayalcin-ai-os trust status
-npx atillayalcin-ai-os route --domain DOM-D --text "KVKK ihale analizi"
-npx atillayalcin-ai-os graph status
-npx atillayalcin-ai-os kb status
+npx atillayalcin-ai-os trust verify-chain
+npx atillayalcin-ai-os route --local-ttc --domain DOM-E "mimari derin-analiz"
+npx atillayalcin-ai-os guard-output --self-test
+npx atillayalcin-ai-os eval --self-test
+npx atillayalcin-ai-os trace-audit --self-test
+npx atillayalcin-ai-os playbook status
+npx atillayalcin-ai-os a2a cards
+```
 
 ---
 ## Quick Start
@@ -161,6 +166,27 @@ node --check bin/cli.mjs
 - **GitHub:** [@yalcinatilla-dev](https://github.com/yalcinatilla-dev)
 - **Product Hunt:** [@yalcinatilla_dev](https://www.producthunt.com/@yalcinatilla_dev)
 - **License:** [MIT](LICENSE)
+
+## What's New in v500.0.0 (Enterprise Governance, Hash-Chained Telemetry & 4-Track Behavioral Evals)
+
+- **Hash-Chained Append-Only Telemetry & `(domain, model)` Isolation (`scripts/guardrail_engine.py`):** Records every run in tamper-evident SHA-256 hash-chained `.team/aios_telemetry.jsonl` (`aios trust verify-chain`) and tracks trust scores per `(domain, model)` pair so weak experimental models never poison proven domain models.
+- **EU AI Act (2024/1689) + KVKK Article 11 Compliance Receipt (`scripts/trace_audit.py`):** `--seal` emits a verifiable cryptographic receipt containing EU AI Act risk tier (`minimal|limited|high-risk`), data residency / zero-exfiltration proof, KVKK masked-field hash, human-in-the-loop (HITL) approver attestation, and `--verify-receipt` tamper check.
+- **4-Track 2026 Behavioral Eval Suite (`scripts/eval_runner.py` + `examples/evals/v500-behavioral-eval.jsonl`):** Benchmarks `state_supersession` (stale-fact forgetting), `injection_resistance` (OWASP `ASI01`/`ASI02`), `context_rot` (multi-turn constraint retention), and `collaboration_tco` (`$0` local frontier).
+- **8-Tool Enterprise MCP Server (`lib/mcp-server.mjs`):** Adds `aios_trust_verify_chain` and `aios_compliance_seal` alongside routing, KVKK masking, context graph, ACE playbooks, masked KB search, and output injection defense.
+
+## What's New in v410.0.0 (State-Aware Memory, ACE Playbooks, Local TTC & AAIF Interoperability)
+
+- **State-Aware Context Graph (`lib/context-graph.mjs`):** Adds `SUPERSEDES` / `CONTRADICTS` temporal edges, `validUntil` expiry windows, stale-ADR filtering by default (`--include-superseded` opt-in), and 2-hop `ADR → CMD → MODEL` traversal (`aios graph supersede`).
+- **ACE Playbook Delta Curator (`lib/playbook-curator.mjs`):** Itemized per-domain playbooks (`.team/playbooks/<DOM>.json`) updated via deterministic cosine-deduplicated delta merges (`helpful`/`harmful` counters + auto-retirement) for KV-cache-friendly context injection (`aios playbook add|feedback|render`).
+- **Tier-1.5 Local Test-Time Compute & VRAM Scheduler (`lib/model-router.mjs` + `policies/routing_matrix.yaml`):** Adds `$0` local deep reasoning (`--local-ttc`, `--ttc low|medium|high`, `listwiseMerge` + `serial-swap-unload` `keep_alive=0s` profile tuned for 16 GB RTX 5070 Ti GPUs).
+- **Linux Foundation AAIF Stack (`lib/mcp-server.mjs`, `lib/a2a-cards.mjs`, `AGENTS.md`):** Zero-dependency stdio MCP server (`npx atillayalcin-ai-os mcp-serve`, `2026-07-28` spec, 6 runtime tools with mandatory KVKK masking on KB search), A2A Agent Cards (`a2a/agent-cards.json`), and AAIF-standard root `AGENTS.md`.
+
+## What's New in v401.0.0 (Quick Hardening — Policy SSOT, Mod-10 TCKN/Secrets & OWASP ASI01/ASI02)
+
+- **Policy-Driven Model Router (`lib/model-router.mjs` + `policies/routing_matrix.yaml`):** Zero-dependency YAML loader binds Tier-0/1/2 models, keywords, thresholds, and TCO costs directly to `policies/routing_matrix.yaml` (eliminating hardcoded JS drift; supports `--routing-policy <path>`).
+- **Mod-10 TCKN Checksum & Secret Masking (`lib/kvkk-masker.mjs` + `scripts/pii_guardrail.py`):** Validates Turkish TCKN mod-10 checksums (0 false positives on 11-digit SKUs) and redacts API keys, JWTs, Bearer tokens, and PEM private keys — automatically locking secrets to Tier-0.
+- **OWASP Agentic `ASI01` / `ASI02` Guards (`scripts/posttool_injection_guard.py` + `policies/mcp_allowlist.json`):** Adds `PostToolUse` indirect prompt injection & MCP `<IMPORTANT>` poisoning defense (EN/TR, hidden HTML comments, Base64, invisible Unicode stego) plus `PreToolUse` Shadow MCP server allowlisting and egress domain blocks.
+- **Single-Source Version Sync:** `bin/cli.mjs` and `lib/antigravity-bridge.mjs` dynamically read `package.json` version, enforced by `scripts/verify_package.py`.
 
 ## What's New in v400.0.0 (Autonomous & Verifiable Deterministic Runtime)
 

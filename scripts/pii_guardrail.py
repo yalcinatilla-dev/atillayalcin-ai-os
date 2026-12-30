@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
-"""ATILLAYALCIN_AI_OS v324.0.1 — Zero-Trust PII Guardrail (PreToolUse / PostToolUse).
+"""ATILLAYALCIN_AI_OS v401.0.0 — Zero-Trust PII & Secret Guardrail (PreToolUse / PostToolUse).
 
 Zero-dependency scanner & redactor for sensitive enterprise/personal identifiers:
-TR IBAN, Credit Cards, Turkish National ID (TCKN with checksum validation),
-Emails, Phone numbers, and optional custom company/client terms.
+PEM Private Keys, JWTs, Bearer tokens, Cloud/LLM/Git API Keys, TR IBAN, Credit Cards,
+Turkish National ID (TCKN with mod-10 checksum validation), Emails, Phone numbers,
+and optional custom company/client terms.
 """
 import argparse
 import json
@@ -12,7 +13,17 @@ import pathlib
 import re
 import sys
 
-# Order matters: longer structured tokens (IBAN, Credit Card) must run before 11-digit TCKN.
+# Order matters: secrets and longer structured tokens run before 11-digit TCKN.
+PRIVATE_KEY_RE = re.compile(
+    r"-----BEGIN [A-Z0-9 ]*PRIVATE KEY-----[\s\S]*?-----END [A-Z0-9 ]*PRIVATE KEY-----"
+)
+JWT_RE = re.compile(r"\beyJ[A-Za-z0-9_-]{8,}\.eyJ[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{8,}\b")
+BEARER_RE = re.compile(r"\b(Bearer\s+)([A-Za-z0-9._~+/=-]{20,})\b", re.IGNORECASE)
+API_KEY_RE = re.compile(
+    r"\b(?:sk-(?:proj-|ant-|live-|test-)?[A-Za-z0-9_-]{20,}|ghp_[A-Za-z0-9]{20,}|"
+    r"github_pat_[A-Za-z0-9_]{20,}|AKIA[0-9A-Z]{16}|AIza[0-9A-Za-z_-]{35}|"
+    r"xox[baprs]-[0-9A-Za-z-]{10,})\b"
+)
 IBAN_RE = re.compile(r"\bTR\d{2}(?:[\s-]?\d{4}){5}[\s-]?\d{2}\b", re.IGNORECASE)
 CARD_RE = re.compile(r"\b(?:\d{4}[\s-]?){3}\d{4}\b")
 TCKN_RE = re.compile(r"(?<!\d)([1-9]\d{10})(?!\d)")
@@ -31,6 +42,10 @@ def is_valid_tckn(num: str) -> bool:
 
 def scan_and_mask(text: str, custom_terms=None):
     counts = {
+        "PRIVATE_KEY": 0,
+        "JWT": 0,
+        "BEARER": 0,
+        "API_KEY": 0,
         "IBAN": 0,
         "CARD": 0,
         "TCKN": 0,
@@ -45,7 +60,16 @@ def scan_and_mask(text: str, custom_terms=None):
             return replacement
         return pattern.sub(_repl, src)
 
-    out = sub_count(IBAN_RE, "[REDACTED_IBAN]", "IBAN", text)
+    out = sub_count(PRIVATE_KEY_RE, "[REDACTED_PRIVATE_KEY]", "PRIVATE_KEY", text)
+    out = sub_count(JWT_RE, "[REDACTED_JWT]", "JWT", out)
+
+    def _bearer_repl(m):
+        counts["BEARER"] += 1
+        return f"{m.group(1)}[REDACTED_SECRET]"
+
+    out = BEARER_RE.sub(_bearer_repl, out)
+    out = sub_count(API_KEY_RE, "[REDACTED_API_KEY]", "API_KEY", out)
+    out = sub_count(IBAN_RE, "[REDACTED_IBAN]", "IBAN", out)
     out = sub_count(CARD_RE, "[REDACTED_CARD]", "CARD", out)
 
     def _tckn_repl(m):
@@ -72,6 +96,8 @@ def run_self_test():
         "IBAN: TR33 0006 1005 1978 6457 8413 26 | "
         "TCKN: 10000000146 | InvalidID: 12345678901 | "
         "Email: lead@acme-corp.example | Phone: +90 532 123 45 67 | "
+        "API: sk-proj-abcdefghijklmnop1234567890 | "
+        "JWT: eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJ1c2VyMTIzIn0.SflKxwRJSMeKKF2QT4fwpMeJf36POk6y | "
         "Client: AcmeHoldings"
     )
     masked, report = scan_and_mask(sample, custom_terms=["AcmeHoldings"])
@@ -80,16 +106,18 @@ def run_self_test():
     assert "12345678901" in masked, "Invalid TCKN checksum should not be falsely redacted"
     assert "[REDACTED_EMAIL]" in masked, masked
     assert "[REDACTED_PHONE]" in masked, masked
+    assert "[REDACTED_API_KEY]" in masked, masked
+    assert "[REDACTED_JWT]" in masked, masked
     assert "[REDACTED_ENTITY]" in masked, masked
-    assert report["total"] == 5, report
-    print("[OK] pii_guardrail.py self-test passed (5/5 PII classes verified, 0 false positives).")
+    assert report["total"] == 7, report
+    print("[OK] pii_guardrail.py self-test passed (7/7 PII+Secret classes verified, 0 false positives).")
 
 
 def main():
-    parser = argparse.ArgumentParser(description="ATILLAYALCIN_AI_OS Zero-Trust PII Guardrail")
+    parser = argparse.ArgumentParser(description="ATILLAYALCIN_AI_OS Zero-Trust PII & Secret Guardrail")
     parser.add_argument("file", nargs="?", help="Input file path (defaults to stdin)")
     parser.add_argument("--mask", action="store_true", help="Output redacted text to stdout")
-    parser.add_argument("--strict", action="store_true", help="Exit with code 2 if any PII is detected")
+    parser.add_argument("--strict", action="store_true", help="Exit with code 2 if any PII or secret is detected")
     parser.add_argument("--custom-terms", default=os.environ.get("AIOS_PII_TERMS", ""), help="Comma-separated custom sensitive terms")
     parser.add_argument("--self-test", action="store_true", help="Run built-in guardrail self-test")
     args = parser.parse_args()

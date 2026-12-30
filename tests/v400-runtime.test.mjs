@@ -99,10 +99,12 @@ test('v400.0.0 Pillar 3: Dynamic Model & TCO Router enforces Tier-0 PII lock, Ti
 });
 
 test('v400.0.0 Pillar 4: Spec-Driven modular root files (GEMINI.md, policies/, adr/) exist and are compact', () => {
+  const pkgVersion = JSON.parse(fs.readFileSync(path.join(PKG_ROOT, 'package.json'), 'utf8')).version;
   const geminiMd = fs.readFileSync(path.join(PKG_ROOT, 'GEMINI.md'), 'utf8');
-  assert.match(geminiMd, /v400\.0\.0/);
+  assert.ok(geminiMd.includes(`v${pkgVersion}`), `GEMINI.md should reference v${pkgVersion}`);
   assert.ok(geminiMd.length < 4000, 'Root GEMINI.md must stay compact to prevent context bloat');
   assert.ok(fs.existsSync(path.join(PKG_ROOT, 'policies', 'trust_decay.json')));
   assert.ok(fs.existsSync(path.join(PKG_ROOT, 'policies', 'routing_matrix.yaml')));
+  assert.ok(fs.existsSync(path.join(PKG_ROOT, 'policies', 'mcp_allowlist.json')));
   assert.ok(fs.existsSync(path.join(PKG_ROOT, 'adr', 'ADR-0001-v400-deterministic-runtime.md')));
 });

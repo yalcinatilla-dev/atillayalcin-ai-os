@@ -8,8 +8,20 @@
             "type": "command",
             "command": "python3 scripts/pii_pretool_hook.py",
             "env": {
-              "AIOS_PII_TERMS": "ConfidentialClientA,ProjectTitan"
+              "AIOS_PII_TERMS": "ConfidentialClientA,ProjectTitan",
+              "AIOS_MCP_POLICY": "policies/mcp_allowlist.json"
             }
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "web|search|fetch|mcp|http|browser|shred|read",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 scripts/posttool_injection_guard.py"
           }
         ]
       }
