@@ -88,6 +88,30 @@ test('v520.0.0: Local Governance Control Tower binds strictly to 127.0.0.1 and s
     assert.equal(packed.within_budget, true);
     assert.match(packed.packed_markdown, /ERROR: SIEM egress threshold exceeded/);
 
+    // 7b. POST /api/seal-receipt & /api/verify-receipt emit & validate EU AI Act + KVKK Art. 11 receipt
+    const receipt = await (await fetch(`${url}/api/seal-receipt`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        text: shred.maskedText,
+        riskTier: 'high-risk',
+        hitlApprover: 'atilla.yalcin',
+        maskedFieldCount: shred.maskStats.totalMasked,
+        domain: 'DOM-D',
+      }),
+    })).json();
+    assert.equal(receipt.compliance.status, 'ATTESTED');
+    assert.equal(receipt.compliance.kvkk_art11_hitl_verified, true);
+    assert.match(receipt.receipt_sha256, /^[a-f0-9]{64}$/);
+
+    const verOk = await (await fetch(`${url}/api/verify-receipt`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ receipt, text: shred.maskedText }),
+    })).json();
+    assert.equal(verOk.valid, true);
+    assert.equal(verOk.artifact_hash_valid, true);
+
     // 8. Unknown route returns 404
     const notFound = await fetch(`${url}/api/does-not-exist`);
     assert.equal(notFound.status, 404);

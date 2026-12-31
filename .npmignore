@@ -2,3 +2,5 @@
 *.pyc
 .team/
 *.tgz
+docs/public/*.mp4
+docs/public/*.gif

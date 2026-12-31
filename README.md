@@ -9,6 +9,17 @@
 
 **ATILLAYALCIN_AI_OS v520.0.0** turns [OpenCode 2.x](https://opencode.ai) into a disciplined, local-first multi-agent engineering, procurement, strategy, and governance team. Designed by [Atilla Yalçın](https://www.atillayalcin.ai) from 30 years of enterprise IT, BoM/TCO engineering, and strategic decision-making — running **100% locally on Ollama** with zero cloud data exfiltration, or with any OpenCode-compatible provider.
 
+<p align="center">
+  <img src="https://raw.githubusercontent.com/yalcinatilla-dev/atillayalcin-ai-os/main/docs/public/demo-governance-tour.gif" alt="ATILLAYALCIN_AI_OS v520.0.0 — 60s Zero-Exfiltration Governance Control Tower & RFP Shredder Tour" width="880" />
+</p>
+
+<p align="center">
+  <em>Live tour: OWASP ASI01–05 (100/100) · DOM-F Harness Eval (100%) · Drag-and-Drop RFP Shredder + Mod-10 KVKK Masker (0 Cloud Bytes) · EU AI Act + KVKK Art. 11 Compliance Receipt · 13-Tool Stateless MCP 2026-07-28 Hub</em><br/>
+  <a href="https://raw.githubusercontent.com/yalcinatilla-dev/atillayalcin-ai-os/main/docs/public/demo-zero-exfiltration-60s.mp4">Download 1080p 60s MP4 Demo</a> ·
+  <a href="examples/demo/run-demo.ps1">Run 1-Command Local CLI Demo</a> ·
+  <a href="docs/launch/benchmark-article-tr.md">Read Verified 12 GB RTX Benchmark Report</a>
+</p>
+
 ---
 
 ## Architecture

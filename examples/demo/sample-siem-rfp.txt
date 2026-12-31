@@ -1,0 +1,14 @@
+KURUMSAL SIEM & BULUT LOG YONETIMI TEKLIF SARTNAMESI (ANONIM DEMO)
+Tedarikci: Anadolu Veri Bilisim A.S.
+VKN: 1234567890
+Yetkili TCKN: 10000000146
+Banka IBAN: TR33 0006 1005 1978 6457 8413 26
+Iletisim E-posta: teklif@anadoluveri.com.tr
+Entegrasyon API Token: sk-1234567890abcdefghijklmnop
+
+TICARI VE TEKNIK KOSULLAR:
+1. Yillik lisans bedeli $320,000 USD olup her yil %15 yillik artis (annual uplift) uygulanir.
+2. Sozlesme bitiminden 90 gun once yazili fesih bildirilmezse 1 yil sureyle otomatik yenileme devreye girer.
+3. Gunluk EPS/GB kapasite asimi durumunda 2.5x kapasite asim carpani faturalanir.
+4. Veri cikisinda ozel format disari aktarma ve bulut egress cikis ucreti musteriye aittir.
+5. Tum odemeler doviz endeksli USD faturalanir ve KVKK/GDPR kapsaminda yurt disi alt isleyici bulut aktarimi dahildir.
