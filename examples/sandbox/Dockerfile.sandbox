@@ -1,0 +1,23 @@
+# ATILLAYALCIN_AI_OS v501.0.0 — Zero-Trust Isolated Tool-Execution Sandbox
+# Non-root, minimal runtime for executing autonomous agent shell/Python/Node commands
+# with --network none, --read-only, and --cap-drop=ALL.
+FROM python:3.12-slim-bookworm
+
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1 \
+    HOME=/home/aios
+
+RUN apt-get update && apt-get install -y --no-install-recommends \
+      ca-certificates \
+      git \
+      nodejs \
+      npm \
+    && rm -rf /var/lib/apt/lists/* \
+    && useradd -m -u 10001 -s /bin/bash aios \
+    && mkdir -p /workspace \
+    && chown aios:aios /workspace
+
+USER aios
+WORKDIR /workspace
+
+CMD ["/bin/bash"]

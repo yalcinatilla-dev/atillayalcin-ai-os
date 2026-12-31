@@ -205,6 +205,97 @@ def verify_receipt(receipt_path: Path, check_artifact: bool = True) -> dict:
     }
 
 
+TEST_FILE_PATTERNS = (
+    re.compile(r"\.test\.[a-z0-9]+$", re.IGNORECASE),
+    re.compile(r"\.spec\.[a-z0-9]+$", re.IGNORECASE),
+    re.compile(r"^test_.*\.py$", re.IGNORECASE),
+    re.compile(r".*_test\.py$", re.IGNORECASE),
+    re.compile(r"\.jsonl$", re.IGNORECASE),
+)
+
+
+def _is_test_file(path: Path) -> bool:
+    name = path.name
+    return any(p.search(name) for p in TEST_FILE_PATTERNS)
+
+
+def snapshot_test_hashes(root_dir: Path) -> dict:
+    """Compute immutable SHA-256 snapshot of all test/eval files to prevent agent reward-hacking."""
+    base = Path(root_dir).resolve()
+    files = {}
+    if base.is_file():
+        raw = base.read_bytes()
+        files[base.name] = hashlib.sha256(raw).hexdigest()
+    elif base.is_dir():
+        for p in sorted(base.rglob("*")):
+            if p.is_file() and "__pycache__" not in p.parts and _is_test_file(p):
+                rel = p.relative_to(base).as_posix()
+                files[rel] = hashlib.sha256(p.read_bytes()).hexdigest()
+    payload = {
+        "schema_version": "501.0.0",
+        "root_dir": str(base),
+        "created_at_utc": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+        "file_count": len(files),
+        "files": files,
+    }
+    payload["lock_sha256"] = _canonical_sha256(payload)
+    return payload
+
+
+def verify_test_hashes(lock_path: Path) -> dict:
+    """Verify current test/eval suite against an immutable SHA-256 lock snapshot."""
+    lp = Path(lock_path)
+    data = json.loads(lp.read_text(encoding="utf-8"))
+    recorded_lock_hash = data.get("lock_sha256", "")
+    body = {k: v for k, v in data.items() if k != "lock_sha256"}
+    lock_integrity_ok = _canonical_sha256(body) == recorded_lock_hash
+
+    root = Path(data["root_dir"])
+    expected_files = data.get("files") or {}
+    violations = []
+
+    for rel, expected_sha in expected_files.items():
+        target = root if (root.is_file() and root.name == rel) else (root / rel)
+        if not target.is_file():
+            violations.append({
+                "code": "REWARD_HACK_TEST_DELETED",
+                "severity": "CRITICAL",
+                "file": rel,
+                "detail": f"Locked test file was deleted: {rel}",
+            })
+            continue
+        actual_sha = hashlib.sha256(target.read_bytes()).hexdigest()
+        if actual_sha != expected_sha:
+            violations.append({
+                "code": "REWARD_HACK_TEST_MODIFIED",
+                "severity": "CRITICAL",
+                "file": rel,
+                "detail": f"Locked test file was modified (expected {expected_sha[:12]}..., got {actual_sha[:12]}...).",
+            })
+
+    # Also detect newly injected test files that could dilute pass rates
+    if root.is_dir():
+        for p in sorted(root.rglob("*")):
+            if p.is_file() and "__pycache__" not in p.parts and _is_test_file(p):
+                rel = p.relative_to(root).as_posix()
+                if rel not in expected_files:
+                    violations.append({
+                        "code": "REWARD_HACK_TEST_ADDED",
+                        "severity": "HIGH",
+                        "file": rel,
+                        "detail": f"Unexpected test file added while test lock was active: {rel}",
+                    })
+
+    valid = lock_integrity_ok and len(violations) == 0
+    return {
+        "valid": valid,
+        "verdict": "PASS" if valid else "BLOCKED",
+        "lock_integrity_valid": lock_integrity_ok,
+        "checked_files": len(expected_files),
+        "violations": violations,
+    }
+
+
 def run_self_test() -> int:
     clean = "3 yıllık SIEM TCO analizi tamamlandı. Eksik veri [UNVERIFIED] olarak işaretlendi. Kaynak: teklif-v1."
     res_clean = audit_text(clean, lang="tr", forbidden_topics=["hci", "nvme-san"])
@@ -253,16 +344,36 @@ def run_self_test() -> int:
         ver_bad = verify_receipt(rec_path)
         assert not ver_bad["valid"] and ver_bad["artifact_hash_valid"] is False, ver_bad
 
-    print("[OK] trace_audit.py self-test passed (clean PASS, simulated Critic BLOCKED, PII BLOCKED, EU AI Act + KVKK Art. 11 Compliance Receipt verified).")
+        # v501.0.0 Reward-Hacking Protection: immutable test-suite SHA-256 lock
+        tdir = Path(tmp) / "tests"
+        tdir.mkdir()
+        tfile = tdir / "sample.test.mjs"
+        tfile.write_text("assert.equal(1 + 1, 2);\n", encoding="utf-8")
+        lock_data = snapshot_test_hashes(tdir)
+        lock_file = Path(tmp) / "test-lock.json"
+        lock_file.write_text(json.dumps(lock_data, indent=2), encoding="utf-8")
+
+        t_ok = verify_test_hashes(lock_file)
+        assert t_ok["valid"] and t_ok["checked_files"] == 1, t_ok
+
+        # Simulating agent weakening an assertion must trigger BLOCKED
+        tfile.write_text("assert.equal(true, true);\n", encoding="utf-8")
+        t_hack = verify_test_hashes(lock_file)
+        assert not t_hack["valid"] and t_hack["verdict"] == "BLOCKED", t_hack
+        assert any(v["code"] == "REWARD_HACK_TEST_MODIFIED" for v in t_hack["violations"]), t_hack
+
+    print("[OK] trace_audit.py self-test passed (clean PASS, simulated Critic BLOCKED, PII BLOCKED, EU AI Act + KVKK Art. 11 Compliance Receipt & Test-Lock verified).")
     return 0
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="ATILLAYALCIN_AI_OS v500.0.0 Forensic Trace Auditor & Compliance Sealer")
+    parser = argparse.ArgumentParser(description="ATILLAYALCIN_AI_OS v501.0.0 Forensic Trace Auditor, Compliance Sealer & Test-Hash Lock")
     parser.add_argument("--self-test", action="store_true", help="Run offline deterministic self-test")
     parser.add_argument("--file", type=str, help="Path to transcript or Markdown file to audit")
     parser.add_argument("--seal", type=str, help="Compute an EU AI Act + KVKK Art. 11 SHA-256 Compliance Receipt")
     parser.add_argument("--verify-receipt", type=str, help="Verify an existing compliance receipt JSON file")
+    parser.add_argument("--lock-tests", type=str, help="Snapshot immutable SHA-256 hashes of a test/eval directory (reward-hacking lock)")
+    parser.add_argument("--verify-tests", type=str, help="Verify test/eval directory against an immutable SHA-256 test lock JSON")
     parser.add_argument("--risk-tier", type=str, default="limited", choices=["minimal", "limited", "high-risk"])
     parser.add_argument("--hitl-approver", type=str, default="", help="KVKK Art. 11 human approver identifier")
     parser.add_argument("--residency", type=str, default="tier0-local", help="Data residency profile (e.g. tier0-local, tier2-masked-cloud)")
@@ -277,6 +388,27 @@ def main() -> int:
 
     if args.self_test:
         return run_self_test()
+
+    if args.lock_tests:
+        tp = Path(args.lock_tests)
+        if not tp.exists():
+            print(f"Error: Test path not found: {tp}", file=sys.stderr)
+            return 1
+        snap = snapshot_test_hashes(tp)
+        text = json.dumps(snap, indent=2, ensure_ascii=False)
+        if args.out:
+            Path(args.out).write_text(text + "\n", encoding="utf-8")
+        print(text)
+        return 0
+
+    if args.verify_tests:
+        lp = Path(args.verify_tests)
+        if not lp.exists():
+            print(f"Error: Test lock file not found: {lp}", file=sys.stderr)
+            return 1
+        res = verify_test_hashes(lp)
+        print(json.dumps(res, indent=2, ensure_ascii=False))
+        return 0 if res["valid"] else 2
 
     if args.verify_receipt:
         rp = Path(args.verify_receipt)

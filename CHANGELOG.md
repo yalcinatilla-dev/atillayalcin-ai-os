@@ -2,6 +2,28 @@
 
 All notable changes to **ATILLAYALCIN_AI_OS** are documented in this file.
 
+## [502.0.0] - 2026-12-31 — Runtime Drift-Guard HITL Gate & Working-Memory Context Pack
+
+### Added
+- **Runtime Goal-Drift & Scope-Creep Watchdog (`scripts/drift_guard.py`, `commands/drift-guard.md`, `cli drift-guard`):** Zero-dependency `init / check / approve / status` watchdog enforcing SHA-256 Goal Anchors, allowed workspace path prefixes, forbidden topic blocks, `allow_network=false` URL checks, step budgets, and Turkish-aware semantic goal alignment with exit code `2` (`HITL_APPROVAL_REQUIRED`).
+- **Working-Memory Context Pack (`scripts/memory_compact.py --pack`, `commands/memory-compact.md`, `cli memory-compact`):** Deterministic `keep / summarize / drop` observation distiller that strips ANSI escapes, deduplicates log spam, retains errors/ADRs/S04/goal-aligned lines, and enforces strict token budgets (`--max-tokens 6000`) for 12 GB VRAM `num_ctx=16384` sessions without duplicating slash commands.
+- **11-Tool Stateless MCP Server & A2A Sync (`lib/mcp-server.mjs`, `lib/a2a-cards.mjs`):** Added `aios_drift_check` and `aios_context_pack` MCP tools, `runtimeDriftGuard: true`, and `/drift-guard` skill on `dom-e-infra-sec`.
+- **Sealed Governance ADR (`adr/ADR-0003-v502-drift-guard-and-context-pack.md`):** Documents the runtime drift gate, `--pack` consolidation under `/memory-compact`, and keeping `/video-gen` outside the enterprise OS core.
+
+## [501.0.0] - 2026-12-31 — Field Hardening: Stateless MCP 2026-07-28, OWASP ASI01–ASI05, VRAM Profiles & Zero-Trust Sandbox
+
+### Added
+- **OWASP Agentic `ASI01–ASI05` & SHA-256 Tool-Descriptor Pinning Auditor (`scripts/mcp_security_audit.py`, `commands/mcp-audit.md`, `cli mcp-audit`):** Audits Shadow MCP servers (`ASI02`), poisoned tool descriptions (`ASI01`), plaintext config secrets & read-only Critic boundaries (`ASI03`), SHA-256 tool-descriptor rug-pull drift & unpinned `npx` supply chains (`ASI04`), and unrestricted shell/eval directives (`ASI05`). Added as the 9th MCP tool (`aios_mcp_audit`).
+- **Stateless MCP `2026-07-28` Discovery (`lib/mcp-server.mjs`):** Adds handshake-free `server/discover`, per-request `_meta` metadata parsing, and canonical `toolDescriptorHashes` while keeping `initialize` backward-compatible.
+- **VRAM-Class Profiles & Ollama `num_ctx` Lock (`policies/routing_matrix.yaml`, `lib/model-router.mjs`, `bin/cli.mjs`):** Adds `12gb`, `16gb`, `24gb`, and `32gb` profiles (`init-ollama --vram 12`, `route --vram 12`, `AIOS_VRAM_GB=12`) preventing 14B/32k-context CPU spill on 12 GB RTX 5070 Ti laptops.
+- **Immutable Test-Suite SHA-256 Lock (`scripts/trace_audit.py`):** Adds `--lock-tests` and `--verify-tests` to detect and block agent reward-hacking (modified, deleted, or injected test/eval files).
+- **Zero-Trust Docker Sandbox (`examples/sandbox/`):** Adds non-root `Dockerfile.sandbox`, `run-sandbox.ps1`, `run-sandbox.sh`, and `README.md` with `--network none` default, `--read-only`, `--cap-drop=ALL`, and optional local Ollama bridge.
+- **Sealed Governance ADR (`adr/ADR-0002-v500-v501-enterprise-hardening.md`):** Documents and seals v500/v501 decisions and rejected scope-creep items.
+
+### Fixed
+- Synced drifted `team.yaml` version (`321.0.0 -> 501.0.0`) and enforced `team.yaml` version sync inside `scripts/verify_package.py`.
+- Updated `a2a/agent-cards.json` to advertise `ASI01–ASI05` coverage and `aios-mcp-audit` on `dom-e-infra-sec`.
+
 ## [500.0.0] - 2026-12-30 — Sovereign Enterprise Multi-Agent OS (EU AI Act, KVKK Art. 11, AAIF & Local TTC)
 
 ### Added — Phase 3: Enterprise Governance, Hash-Chained Telemetry & 4-Track Behavioral Evals

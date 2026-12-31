@@ -13,13 +13,15 @@
 | `/bom` | `@dom-b-strategist` | [DOM-B] Sahada kurulabilir, aksesuar ve lisans kalemleri dahil gerçek dünya BOM çıkar. |
 | `/deal-desk` | `@orchestrator` | [COMMERCIAL] Dual-sided Enterprise Deal-Desk & TCO War-Room (--mode buyer for RFP/BoM defense, --mode seller for Enterprise Sales & Commercial Growth). |
 | `/devil` | `@critic` | [DOM-A] Önerilen çözüme karşı en güçlü çürütme analizini (Anti-Confirmation Pass) çalıştır. |
+| `/drift-guard` | `@dom-e-infra-sec` | [DOM-E] Uzun görevlerde hedef-çapa (goal anchor), kapsam kayması, yol/ağ ihlali ve adım bütçesi denetimi; sapmada zorunlu HITL onay kapısı tetikler. |
 | `/eval-builder` | `@orchestrator` | [EVAL] Generate a runnable Eval-Driven Development (EDD) pack (Golden + Adversarial + Known-Bad cases.jsonl + rubric.md) for any agent, prompt, or workflow. |
 | `/exec-deck` | `@dom-d-sales-rfp` | [DOM-D] C-Level karar vericiler için değer ve ROI odaklı sunum yapısı kur. |
 | `/full-audit` | `@orchestrator` | [MACRO] Run end-to-end IntentGate -> Inherited Wisdom -> Adaptive Dom-B/E Analysis (--serial local / --parallel cloud) -> Cross-Model Critic -> /adr-log chain in one command. |
 | `/gtm-play` | `@dom-g-exec-fin` | [DOM-G] Hedef segment, konumlandırma, kanal ve 90 günlük pazara giriş planı oluştur. |
 | `/kb-search` | `@orchestrator` | [DOM-A/H] Yerel Google Drive Gemini Bilgi Havuzunda (00 - Gemini Tum Sohbetler Indeksi + Sohbet_Arsivi) KVKK-guvenli arama ve gecmis baglam cekme. |
+| `/mcp-audit` | `@dom-e-infra-sec` | [DOM-E] OWASP Agentic ASI01-ASI05, Shadow MCP, SHA-256 tool-descriptor rug-pull pinning ve çapraz-ajan güven sınırı denetimi. |
 | `/meddpicc` | `@dom-d-sales-rfp` | [DOM-D] Satış fırsatını MEDDPICC kriterlerine göre puanla ve eksikleri belirle. |
-| `/memory-compact` | `@orchestrator` | [DOM-C/H] Uzun oturumu taşınabilir [ADR-LOG] ve .team/runs/ durum özetine sıkıştır. |
+| `/memory-compact` | `@orchestrator` | [DOM-C/H] Uzun oturumu [ADR-LOG] / .team/runs/ özetine sıkıştır veya şişen log/araç çıktılarını --pack ile token bütçesine sığdır. |
 | `/model-arena` | `@orchestrator` | [ARENA] Run head-to-head local Ollama model benchmarks against an eval suite or prompt and output a Truth-vs-Speed Scorecard. |
 | `/prd` | `@dom-f-ai-eng` | [DOM-F] Problem, kapsam, kullanıcı hikayeleri ve kabul kriterleriyle PRD oluştur. |
 | `/prompt-eval` | `@dom-f-ai-eng` | [DOM-F] Prompt kalitesi, kenar durumları ve değerlendirme metrikleri seti tasarla. |

@@ -1,8 +1,50 @@
-# ATILLAYALCIN_AI_OS v500.0.0 — Dynamic Model, TCO & Local TTC Routing Matrix (Single Source of Truth)
+# ATILLAYALCIN_AI_OS v502.0.0 — Dynamic Model, TCO, VRAM-Class & Local TTC Routing Matrix (Single Source of Truth)
 # Loaded directly at runtime by lib/model-router.mjs (zero external dependencies).
-version: "500.0.0"
+version: "502.0.0"
 trust_escalation_threshold: 70
 local_vram_gb: 16
+
+vram_profiles:
+  12gb:
+    vram_gb: 12
+    label: "12 GB VRAM Class (RTX 5070 Ti Laptop / RTX 4070)"
+    num_ctx: 16384
+    output_limit: 8192
+    primary_model: "ollama/qwen3.5:9b"
+    tier_1_5_model: "ollama/qwen3.5:9b"
+    critic_model: "ollama/gemma4:12b"
+    vram_schedule: "serial-swap-unload"
+    ollama_keep_alive: "0s"
+  16gb:
+    vram_gb: 16
+    label: "16 GB VRAM Class (RTX 4080 / 5070 Ti Desktop)"
+    num_ctx: 32768
+    output_limit: 16384
+    primary_model: "ollama/qwen3.5:9b"
+    tier_1_5_model: "ollama/nemotron-cascade:14b"
+    critic_model: "ollama/gemma4:12b"
+    vram_schedule: "serial-swap"
+    ollama_keep_alive: "2m"
+  24gb:
+    vram_gb: 24
+    label: "24 GB VRAM Class (RTX 3090 / 4090 / 5090)"
+    num_ctx: 32768
+    output_limit: 16384
+    primary_model: "ollama/qwen3.5:14b"
+    tier_1_5_model: "ollama/nemotron-cascade:14b"
+    critic_model: "ollama/gemma4:12b"
+    vram_schedule: "resident"
+    ollama_keep_alive: "10m"
+  32gb:
+    vram_gb: 32
+    label: "32 GB+ VRAM Class (RTX 5090 / Mac Studio / Workstation)"
+    num_ctx: 65536
+    output_limit: 16384
+    primary_model: "ollama/qwen3.5:27b"
+    tier_1_5_model: "ollama/nemotron-cascade:14b"
+    critic_model: "ollama/gemma4:27b"
+    vram_schedule: "resident"
+    ollama_keep_alive: "15m"
 
 high_stakes_domains:
   - DOM-B

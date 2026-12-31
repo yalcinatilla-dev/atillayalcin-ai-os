@@ -51,8 +51,12 @@ def check_skills():
 def check_commands():
     cmd_dir = os.path.join(ROOT, "commands")
     files = sorted(f for f in os.listdir(cmd_dir) if f.endswith(".md"))
-    if len(files) != 28:
-        fail(f"Expected 28 commands, found {len(files)}")
+    if len(files) != 30:
+        fail(f"Expected 30 commands, found {len(files)}")
+    if "mcp-audit.md" not in files:
+        fail("Missing required OWASP security command: commands/mcp-audit.md")
+    if "drift-guard.md" not in files:
+        fail("Missing required runtime drift command: commands/drift-guard.md")
     if "eval-builder.md" not in files:
         fail("Missing required flagship command: commands/eval-builder.md")
     if "model-arena.md" not in files:
@@ -84,6 +88,8 @@ def check_core_files():
         "policies/routing_matrix.yaml",
         "policies/mcp_allowlist.json",
         "adr/ADR-0001-v400-deterministic-runtime.md",
+        "adr/ADR-0002-v500-v501-enterprise-hardening.md",
+        "adr/ADR-0003-v502-drift-guard-and-context-pack.md",
         "team.yaml",
         "team/AGENTS.md",
         "package.json",
@@ -102,6 +108,12 @@ def check_core_files():
         "scripts/pii_guardrail.py",
         "scripts/pii_pretool_hook.py",
         "scripts/posttool_injection_guard.py",
+        "scripts/mcp_security_audit.py",
+        "scripts/drift_guard.py",
+        "examples/sandbox/Dockerfile.sandbox",
+        "examples/sandbox/run-sandbox.ps1",
+        "examples/sandbox/run-sandbox.sh",
+        "examples/sandbox/README.md",
         "examples/evals/README.md",
         "examples/evals/starter-enterprise-eval.jsonl",
         "examples/evals/v500-behavioral-eval.jsonl",
@@ -121,6 +133,8 @@ def check_core_files():
         "tests/v401-hardening.test.mjs",
         "tests/v410-architecture.test.mjs",
         "tests/v500-enterprise.test.mjs",
+        "tests/v501-hardening.test.mjs",
+        "tests/v502-drift-and-pack.test.mjs",
         "examples/opencode.mcp.json",
         "examples/automations.yaml",
         "examples/field-test-prompts.md",
@@ -173,6 +187,9 @@ def check_pii_guardrails():
         "scripts/pii_guardrail.py",
         "scripts/pii_pretool_hook.py",
         "scripts/posttool_injection_guard.py",
+        "scripts/mcp_security_audit.py",
+        "scripts/drift_guard.py",
+        "scripts/memory_compact.py",
         "scripts/guardrail_engine.py",
         "scripts/eval_runner.py",
         "scripts/trace_audit.py",
@@ -190,6 +207,7 @@ def check_version_sync():
         ("GEMINI.md", f"v{pkg_version}"),
         ("README.md", f"v{pkg_version}"),
         ("policies/routing_matrix.yaml", f'version: "{pkg_version}"'),
+        ("team.yaml", f'version: "{pkg_version}"'),
     ]
     for rel, needle in checks:
         content = open(os.path.join(ROOT, rel), encoding="utf-8").read()

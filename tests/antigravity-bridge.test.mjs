@@ -30,10 +30,10 @@ test('Antigravity bridge installs, verifies, preserves user files, and cleanly u
     fs.writeFileSync(userRulePath, '# User Rule\n', 'utf8');
     fs.writeFileSync(userSkillMd, '---\nname: threejs-cinematic-scenes\n---\n', 'utf8');
 
-    const installed = installAntigravity(PKG_ROOT, { target: tmpDir, version: '325.0.0' });
+    const installed = installAntigravity(PKG_ROOT, { target: tmpDir, version: '502.0.0' });
     assert.equal(installed.coreSkillCount, 10);
-    assert.equal(installed.commandSkillCount, 28);
-    assert.equal(installed.totalItems, 39);
+    assert.equal(installed.commandSkillCount, 30);
+    assert.equal(installed.totalItems, 41);
 
     const ruleText = fs.readFileSync(path.join(tmpDir, 'rules', RULE_FILENAME), 'utf8');
     assert.match(ruleText, /name: aios-sovereign-kernel/);
@@ -50,10 +50,10 @@ test('Antigravity bridge installs, verifies, preserves user files, and cleanly u
 
     const checkRes = checkAntigravity(PKG_ROOT, { target: tmpDir });
     assert.equal(checkRes.ok, true);
-    assert.equal(checkRes.expected, 39);
+    assert.equal(checkRes.expected, 41);
 
     const removed = uninstallAntigravity(PKG_ROOT, { target: tmpDir });
-    assert.equal(removed.removed, 39);
+    assert.equal(removed.removed, 41);
     assert.ok(!fs.existsSync(path.join(tmpDir, 'rules', RULE_FILENAME)));
     assert.ok(!fs.existsSync(kbSkillPath));
 
@@ -83,14 +83,14 @@ test('CLI install-antigravity, check-antigravity, and uninstall-antigravity work
       [CLI, 'check-antigravity', '--workspace', wsDir],
       { encoding: 'utf8' }
     );
-    assert.match(checkOut, /Verified all 39 Antigravity items/);
+    assert.match(checkOut, /Verified all 41 Antigravity items/);
 
     const uninstOut = execFileSync(
       process.execPath,
       [CLI, 'uninstall-antigravity', '--workspace', wsDir],
       { encoding: 'utf8' }
     );
-    assert.match(uninstOut, /Removed 39 Antigravity items/);
+    assert.match(uninstOut, /Removed 41 Antigravity items/);
   } finally {
     fs.rmSync(wsDir, { recursive: true, force: true });
   }

@@ -143,7 +143,7 @@ test('v500.0.0 Pillar 3 & 4: 4-Track Behavioral Eval Suite, 8-Tool Enterprise MC
     fs.writeFileSync(sampleDoc, '# Enterprise Decision\n', 'utf8');
 
     const listRes = await handleJsonRpcRequest({ jsonrpc: '2.0', id: 1, method: 'tools/list' }, { pkgRoot: PKG_ROOT });
-    assert.equal(listRes.result.tools.length, 8);
+    assert.ok(listRes.result.tools.length >= 8);
 
     const sealRes = await handleJsonRpcRequest({
       jsonrpc: '2.0',

@@ -9,7 +9,7 @@ import { maskText, unmaskText } from '../lib/kvkk-masker.mjs';
 import { shredFile } from '../lib/shredder.mjs';
 import { getKbStatus, listKbChats, searchKbAsync, readKbChat } from '../lib/knowledge-pool.mjs';
 import { installAntigravity, checkAntigravity, uninstallAntigravity } from '../lib/antigravity-bridge.mjs';
-import { routeTask } from '../lib/model-router.mjs';
+import { routeTask, loadRoutingMatrix, resolveVramProfile } from '../lib/model-router.mjs';
 import { recordDecisionChain, queryContextGraph, loadGraph, supersedeDecision } from '../lib/context-graph.mjs';
 import { addPlaybookBullet, applyPlaybookFeedback, renderPlaybookPrompt, getPlaybooksStatus } from '../lib/playbook-curator.mjs';
 import { startStdioMcpServer } from '../lib/mcp-server.mjs';
@@ -101,14 +101,21 @@ function install() {
   console.log('Next step (recommended for Ollama Thinking models + Cross-Model Critic):');
   console.log('  npx atillayalcin-ai-os init-ollama --pin-critic');
   console.log('');
-  console.log('Restart OpenCode Desktop / CLI to load all 10 agents and 28 slash commands (including /full-audit and /kb-search).');
+  console.log('Restart OpenCode Desktop / CLI to load all 10 agents and 30 slash commands (including /full-audit, /kb-search, /mcp-audit, and /drift-guard).');
 }
 
 function initOllama() {
-  const primaryModel = getFlagValue('--primary') || 'qwen3.5:9b';
-  const criticModel = getFlagValue('--critic') || 'gemma4:12b';
-  const contextLimit = Number.parseInt(getFlagValue('--context') || '32768', 10) || 32768;
-  const outputLimit = Number.parseInt(getFlagValue('--output') || '16384', 10) || 16384;
+  const vramArg = getFlagValue('--vram');
+  let vramProf = null;
+  if (vramArg) {
+    const policy = loadRoutingMatrix();
+    vramProf = resolveVramProfile(policy, vramArg);
+  }
+  const stripOllamaPrefix = (m) => String(m || '').replace(/^ollama\//i, '');
+  const primaryModel = getFlagValue('--primary') || (vramProf ? stripOllamaPrefix(vramProf.primaryModel) : 'qwen3.5:9b');
+  const criticModel = getFlagValue('--critic') || (vramProf ? stripOllamaPrefix(vramProf.criticModel) : 'gemma4:12b');
+  const contextLimit = Number.parseInt(getFlagValue('--context') || String(vramProf ? vramProf.numCtx : 32768), 10) || (vramProf ? vramProf.numCtx : 32768);
+  const outputLimit = Number.parseInt(getFlagValue('--output') || String(vramProf ? vramProf.outputLimit : 16384), 10) || (vramProf ? vramProf.outputLimit : 16384);
   const pinCritic = args.includes('--pin-critic');
 
   fs.mkdirSync(TARGET_DIR, { recursive: true });
@@ -170,6 +177,10 @@ function initOllama() {
       context: contextLimit,
       output: outputLimit,
     };
+    ollama.models[id].options = {
+      ...(ollama.models[id].options || {}),
+      num_ctx: contextLimit,
+    };
   };
 
   ensureModel(primaryModel, `${primaryModel} (Primary Local)`);
@@ -180,7 +191,7 @@ function initOllama() {
   }
 
   fs.writeFileSync(cfgPath, `${JSON.stringify(config, null, 2)}\n`, 'utf8');
-  console.log(`[OK] Configured Ollama Thinking limits (context=${contextLimit}, output=${outputLimit}) in ${cfgPath}`);
+  console.log(`[OK] Configured Ollama Thinking limits (context=${contextLimit}, output=${outputLimit}${vramProf ? `, vram=${vramProf.className}` : ''}) in ${cfgPath}`);
   if (backedUp) {
     console.log(`[OK] Previous config backed up to ${cfgPath}.bak`);
   }
@@ -328,11 +339,11 @@ Usage:
   npx atillayalcin-ai-os <command> [options]
 
 Commands:
-  install               Install 10 agents, 10 skills, 28 commands, team.yaml, and team/AGENTS.md (OpenCode)
-  install-antigravity   Install Sovereign Kernel rule + 38 Agent Skills into Google Antigravity (~/.gemini/config or --workspace)
+  install               Install 10 agents, 10 skills, 30 commands, team.yaml, and team/AGENTS.md (OpenCode)
+  install-antigravity   Install Sovereign Kernel rule + 40 Agent Skills into Google Antigravity (~/.gemini/config or --workspace)
   check-antigravity     Verify ATILLAYALCIN_AI_OS Antigravity installation
   uninstall-antigravity Remove ATILLAYALCIN_AI_OS rule & aios-* skills from Antigravity (keeps user files)
-  init-ollama           Safely configure Ollama Thinking limits (32k/16k) in opencode.json (+ optional --pin-critic)
+  init-ollama           Safely configure Ollama Thinking limits & num_ctx in opencode.json (+ --vram 12|16|24|32, --pin-critic)
   check                 Verify all managed files in your OpenCode config directory
   doctor                Inspect platform, opencode.json, Thinking limits, Critic pin, Knowledge Pool, Antigravity, Ollama, and files
   uninstall             Remove ATILLAYALCIN_AI_OS managed files (keeps opencode.json)
@@ -350,15 +361,19 @@ Options:
   --symlink           Force symlinks (default on macOS/Linux)
   --offline           Skip live Ollama HTTP check in doctor
   --pin-critic        Pin agents/critic.md to ollama/<critic> during init-ollama
+  --vram <12|16|24|32> VRAM class profile for init-ollama & route (sets num_ctx + local model tier)
   --primary <model>   Primary Ollama model for init-ollama (default: qwen3.5:9b)
   --critic <model>    Critic Ollama model for init-ollama (default: gemma4:12b)
   --context <tokens>  Context limit for init-ollama (default: 32768)
   --output <tokens>   Output token limit for init-ollama (default: 16384)
   eval                Run local Eval & Model Arena (scripts/eval_runner.py)
-  trace-audit         Run forensic session audit or --seal ADR (scripts/trace_audit.py)
+  trace-audit         Run forensic session audit, --seal ADR, or --lock-tests/--verify-tests (scripts/trace_audit.py)
   guard-output        Run OWASP ASI01/ASI02 PostToolUse injection shield (scripts/posttool_injection_guard.py)
+  mcp-audit           Run OWASP Agentic ASI01-ASI05 MCP & tool-descriptor hash-pin audit (scripts/mcp_security_audit.py)
+  drift-guard         Run runtime Goal-Anchor & Scope-Creep Watchdog with HITL gate (scripts/drift_guard.py)
+  memory-compact      Compact .team/ ADR memory or --pack bloated logs into a strict token budget (scripts/memory_compact.py)
   playbook            Manage ACE domain playbooks (status|add|feedback|render)
-  mcp-serve           Start zero-dependency stdio MCP server (2026-07-28 spec)
+  mcp-serve           Start zero-dependency stateless stdio MCP server (2026-07-28 spec)
   a2a                 Export Linux Foundation AAIF A2A Agent Cards (a2a cards [--agent <id>])
   --target <path>     Custom OpenCode config directory (default: ~/.config/opencode)
 `);
@@ -588,7 +603,7 @@ function getAntigravityOpts() {
 function checkAntigravityStatus() {
   const res = checkAntigravity(PKG_ROOT, {});
   if (res.ok) {
-    console.log(`  Antigravity   : [OK] ${res.root} (${res.expected} items: 1 rule + 38 skills)`);
+    console.log(`  Antigravity   : [OK] ${res.root} (${res.expected} items: 1 rule + ${res.expected - 1} skills)`);
   } else {
     console.log(`  Antigravity   : [INFO] not installed at ${res.root} (run: node bin/cli.mjs install-antigravity)`);
   }
@@ -624,13 +639,14 @@ function runRouteCmd() {
   const trustPath = getV325FlagValue('--policy');
   const routingPolicyPath = getV325FlagValue('--routing-policy');
   const ttcBudget = getV325FlagValue('--ttc');
+  const vramGb = getV325FlagValue('--vram');
   const now = getV325FlagValue('--now');
   const hasPii = args.includes('--has-pii');
   const airGapped = args.includes('--air-gapped');
   const preferLocalTtc = args.includes('--local-ttc');
   const asJson = args.includes('--json');
 
-  const valueFlags = new Set(['--domain', '--trust', '--policy', '--routing-policy', '--ttc', '--now']);
+  const valueFlags = new Set(['--domain', '--trust', '--policy', '--routing-policy', '--ttc', '--vram', '--now']);
   const positional = [];
   for (let i = 1; i < args.length; i++) {
     const tok = args[i];
@@ -645,6 +661,7 @@ function runRouteCmd() {
     airGapped,
     preferLocalTtc,
     ttcBudget: ttcBudget || undefined,
+    vramGb: vramGb || undefined,
     trustPath: trustPath || undefined,
     routingPolicyPath: routingPolicyPath || undefined,
     now: now || undefined,
@@ -661,6 +678,9 @@ function runRouteCmd() {
   console.log(`  Critic Model  : ${res.criticModel} (required=${res.requireCritic})`);
   console.log(`  Privacy Lock  : cloudAllowed=${res.cloudAllowed}, maskRequired=${res.maskRequired}`);
   console.log(`  Est. TCO      : $${res.estimatedCostPer1MUsd.toFixed(2)} / 1M tokens`);
+  if (res.vramProfile) {
+    console.log(`  VRAM Profile  : ${res.vramProfile.className} (num_ctx=${res.vramProfile.numCtx}, output=${res.vramProfile.outputLimit}, schedule=${res.vramProfile.vramSchedule})`);
+  }
   if (res.ttc) {
     console.log(
       `  TTC Plan      : budget=${res.ttc.budget} | think=${res.ttc.think} | rollouts=${res.ttc.rollouts} ` +
@@ -892,6 +912,9 @@ switch (cmd) {
   case 'eval': runPythonScript(path.join('scripts', 'eval_runner.py'), args.slice(1)); break;
   case 'trace-audit': runPythonScript(path.join('scripts', 'trace_audit.py'), args.slice(1)); break;
   case 'guard-output': runPythonScript(path.join('scripts', 'posttool_injection_guard.py'), args.slice(1)); break;
+  case 'mcp-audit': runPythonScript(path.join('scripts', 'mcp_security_audit.py'), args.slice(1)); break;
+  case 'drift-guard': runPythonScript(path.join('scripts', 'drift_guard.py'), args.slice(1)); break;
+  case 'memory-compact': runPythonScript(path.join('scripts', 'memory_compact.py'), args.slice(1)); break;
   case 'trust': runPythonScript(path.join('scripts', 'guardrail_engine.py'), args.slice(1)); break;
   case 'route': runRouteCmd(); break;
   case 'graph': await runGraphCmd(); break;

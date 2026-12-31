@@ -1,7 +1,14 @@
 {
-  "schema_version": "401.0.0",
+  "schema_version": "501.0.0",
   "mode": "enforce",
-  "description": "OWASP Agentic ASI02 MCP Server Allowlist & Egress Policy for ATILLAYALCIN_AI_OS PreToolUse hook.",
+  "owasp_coverage": [
+    "ASI01",
+    "ASI02",
+    "ASI03",
+    "ASI04",
+    "ASI05"
+  ],
+  "description": "OWASP Agentic ASI01-ASI05 MCP Server Allowlist, SHA-256 Tool Descriptor Pinning & Egress Policy for ATILLAYALCIN_AI_OS.",
   "allowed_servers": [
     "filesystem",
     "git",
@@ -33,5 +40,11 @@
     "interact.sh",
     "oast.pro",
     "oast.live"
-  ]
+  ],
+  "cross_agent_trust_boundary": {
+    "critic_must_deny_edit": true,
+    "require_prompt_exposure_none": true,
+    "block_unpinned_npx_servers": true
+  },
+  "pinned_tool_hashes": {}
 }

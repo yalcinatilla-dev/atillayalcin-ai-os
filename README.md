@@ -1,13 +1,13 @@
-# ATILLAYALCIN_AI_OS v500.0.0 — Sovereign Enterprise Multi-Agent OS (EU AI Act + KVKK + AAIF)
+# ATILLAYALCIN_AI_OS v502.0.0 — Sovereign Enterprise Multi-Agent OS (EU AI Act + KVKK + OWASP ASI01–05 + AAIF)
 
 [![OpenCode 2.x](https://img.shields.io/badge/OpenCode-2.x%20Native-00d2ff?style=flat-square)](https://opencode.ai)
 [![Agents](https://img.shields.io/badge/Agents-10%20Live%20Specialists-10b981?style=flat-square)](#architecture)
-[![Commands](https://img.shields.io/badge/Slash%20Commands-28%20Core-8b5cf6?style=flat-square)](#core-slash-commands)
+[![Commands](https://img.shields.io/badge/Slash%20Commands-30%20Core-8b5cf6?style=flat-square)](#core-slash-commands)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue?style=flat-square)](LICENSE)
 
 > **88 Cognitive Circuits (S1–S88) → 8 Operational Domains (DOM-A…DOM-H) → 10 Live Agents + Code-Enforced Deterministic Runtime (OpenCode 2.x & Google Antigravity).**
 
-**ATILLAYALCIN_AI_OS v500.0.0** turns [OpenCode 2.x](https://opencode.ai) into a disciplined, local-first multi-agent engineering, procurement, strategy, and governance team. Designed by [Atilla Yalçın](https://www.atillayalcin.ai) from 30 years of enterprise IT, BoM/TCO engineering, and strategic decision-making — running **100% locally on Ollama** with zero cloud data exfiltration, or with any OpenCode-compatible provider.
+**ATILLAYALCIN_AI_OS v502.0.0** turns [OpenCode 2.x](https://opencode.ai) into a disciplined, local-first multi-agent engineering, procurement, strategy, and governance team. Designed by [Atilla Yalçın](https://www.atillayalcin.ai) from 30 years of enterprise IT, BoM/TCO engineering, and strategic decision-making — running **100% locally on Ollama** with zero cloud data exfiltration, or with any OpenCode-compatible provider.
 
 ---
 
@@ -39,7 +39,7 @@
 | `dom-b-strategist` | Enterprise BoM, TCO/ROI & lock-in disruption | `DOM-B` | `/bom`, `/tco`, `/audit` |
 | `dom-c-ops` | Operations, PRD, risk & delivery governance | `DOM-C` | `/prd`, `/risk`, `/adr-log` |
 | `dom-d-sales-rfp` | Enterprise RFQ/RFP shredding, MEDDPICC & BATNA | `DOM-D` | `/rfp-shred`, `/meddpicc`, `/batna-matrix` |
-| `dom-e-infra-sec` | Infrastructure architecture, threat modeling & Zero-Trust | `DOM-E` | `/arch-review`, `/threat-model`, `/zero-trust` |
+| `dom-e-infra-sec` | Infrastructure architecture, threat modeling & Zero-Trust | `DOM-E` | `/arch-review`, `/threat-model`, `/zero-trust`, `/mcp-audit`, `/drift-guard` |
 | `dom-f-ai-eng` | Prompt evaluation, RAG auditing & agent engineering | `DOM-F` | `/prompt-eval`, `/rag-audit` |
 | `dom-g-exec-fin` | C-Level board narratives, GTM & executive decks | `DOM-G` | `/board-deck`, `/exec-deck`, `/gtm-play` |
 | `dom-h-clarity` | Executive clarity, synthesis & anti-jargon distillation | `DOM-H` | `/memory-compact` |
@@ -58,7 +58,10 @@ npx atillayalcin-ai-os check-antigravity
 # Test deterministic runtime, hash-chained telemetry, Compliance Receipts, Local TTC, MCP & A2A
 npx atillayalcin-ai-os trust status
 npx atillayalcin-ai-os trust verify-chain
-npx atillayalcin-ai-os route --local-ttc --domain DOM-E "mimari derin-analiz"
+npx atillayalcin-ai-os route --local-ttc --vram 12 --domain DOM-E "mimari derin-analiz"
+npx atillayalcin-ai-os mcp-audit --self-test
+npx atillayalcin-ai-os drift-guard --self-test
+npx atillayalcin-ai-os memory-compact --self-test
 npx atillayalcin-ai-os guard-output --self-test
 npx atillayalcin-ai-os eval --self-test
 npx atillayalcin-ai-os trace-audit --self-test
@@ -138,10 +141,10 @@ npx atillayalcin-ai-os mask sozlesme.txt --custom "Proje Atlas"
 npx atillayalcin-ai-os unmask ai-cevabi.txt --map sozlesme.txt.kvkk-map.json
 ```
 
-## Core Slash Commands (28 Included)
+## Core Slash Commands (30 Included)
 
 - **Strategy & Procurement:** `/bom`, `/tco`, `/rfp-shred`, `/meddpicc`, `/batna-matrix`, `/tradeoff`
-- **Architecture & Security:** `/arch-review`, `/threat-model`, `/zero-trust`, `/audit`, `/red-team`
+- **Architecture & Security:** `/arch-review`, `/threat-model`, `/zero-trust`, `/audit`, `/red-team`, `/mcp-audit`, `/drift-guard`
 - **AI Engineering & Product:** `/prompt-eval`, `/rag-audit`, `/prd`, `/risk`, `/devil`
 - **Executive & Memory:** `/board-deck`, `/exec-deck`, `/gtm-play`, `/adr-log`, `/memory-compact`
 
@@ -166,6 +169,21 @@ node --check bin/cli.mjs
 - **GitHub:** [@yalcinatilla-dev](https://github.com/yalcinatilla-dev)
 - **Product Hunt:** [@yalcinatilla_dev](https://www.producthunt.com/@yalcinatilla_dev)
 - **License:** [MIT](LICENSE)
+
+## What's New in v502.0.0 (Runtime Drift-Guard HITL Gate & Working-Memory Context Pack)
+
+- **Runtime Goal-Drift & Scope-Creep Watchdog (`scripts/drift_guard.py`, `/drift-guard`, `cli drift-guard`):** Locks a SHA-256 Goal Anchor (`goal`, `allowed_paths`, `forbidden_topics`, `max_steps`, `allow_network=false`) and halts execution with `HITL_APPROVAL_REQUIRED` (exit `2`) upon path escape, forbidden topic drift, unauthorized external network jumps, step budget overrun, or semantic goal drift until explicit human `approve`.
+- **Working-Memory Context Pack (`scripts/memory_compact.py --pack`, `/memory-compact`, `cli memory-compact --pack`):** HarnessBridge-inspired deterministic `keep / summarize / drop` observation distiller that strips ANSI noise, deduplicates filler, preserves errors/ADRs/S04/goal-aligned lines, and enforces strict token budgets (default `6000` tokens for 12 GB VRAM `num_ctx=16384`).
+- **11-Tool Enterprise MCP Server (`lib/mcp-server.mjs`):** Exposes `aios_drift_check` and `aios_context_pack` alongside all 9 prior stateless `2026-07-28` MCP tools.
+
+## What's New in v501.0.0 (Stateless MCP `2026-07-28`, OWASP `ASI01–ASI05` Rug-Pull Pinning, VRAM Profiles & Zero-Trust Sandbox)
+
+- **OWASP Agentic `ASI01–ASI05` & SHA-256 Tool-Descriptor Rug-Pull Auditor (`scripts/mcp_security_audit.py`, `/mcp-audit`, `policies/mcp_allowlist.json`):** Audits MCP server allowlists, plaintext config secrets (`ASI03`), SHA-256 tool-descriptor pins & unpinned `npx` supply chain (`ASI04`), and unrestricted shell commands (`ASI05`), exposed via CLI (`aios mcp-audit`) and as the 9th MCP tool (`aios_mcp_audit`).
+- **True Stateless MCP `2026-07-28` Core (`lib/mcp-server.mjs`):** Adds handshake-free `server/discover`, per-request `_meta` parsing, and canonical SHA-256 `toolDescriptorHashes` alongside backward-compatible `initialize`.
+- **VRAM-Class Routing & Ollama `num_ctx` Lock (`policies/routing_matrix.yaml`, `lib/model-router.mjs`, `bin/cli.mjs`):** Adds `12gb`, `16gb`, `24gb`, and `32gb` hardware profiles (`--vram 12` locks `num_ctx=16384`, `output=8192`, `ollama/qwen3.5:9b`, `serial-swap-unload` for 12 GB RTX 5070 Ti Laptop GPUs without CPU spill).
+- **Reward-Hacking Protection — Immutable Test-Suite SHA-256 Lock (`scripts/trace_audit.py`):** `--lock-tests` / `--verify-tests` blocks autonomous agents that modify, delete, or inject test/eval files to fake passing scores.
+- **Zero-Trust Docker Sandbox (`examples/sandbox/`):** Hardened non-root `Dockerfile.sandbox` + PowerShell/Bash launchers defaulting to `--network none`, `--read-only`, `--cap-drop=ALL`, with opt-in local Ollama bridge (`-AllowOllama` / `--allow-ollama`).
+- **Version Hygiene & Sealed ADR (`team.yaml`, `adr/ADR-0002-v500-v501-enterprise-hardening.md`, `scripts/verify_package.py`):** Enforces `team.yaml` single-source version sync in CI and seals v500/v501 governance decisions.
 
 ## What's New in v500.0.0 (Enterprise Governance, Hash-Chained Telemetry & 4-Track Behavioral Evals)
 
