@@ -1,4 +1,4 @@
-name: CI — Verify ATILLAYALCIN_AI_OS v500.0.0
+name: CI — Verify ATILLAYALCIN_AI_OS v510.0.0
 
 on:
   push:
@@ -33,12 +33,15 @@ jobs:
       - name: Verify auto-generated reference docs are in sync
         run: python scripts/generate_docs.py --check
 
-      - name: Run memory compactor, OWASP ASI01/ASI02, Trust, Eval & Compliance self-tests
+      - name: Run memory compactor, OWASP ASI01-05, Drift-Guard, Harness-Eval, Trust, Eval & Compliance self-tests
         run: |
           python scripts/memory_compact.py --self-test
           python scripts/pii_guardrail.py --self-test
           python scripts/pii_pretool_hook.py --self-test
           python scripts/posttool_injection_guard.py --self-test
+          python scripts/mcp_security_audit.py --self-test
+          python scripts/drift_guard.py --self-test
+          python scripts/harness_eval.py --self-test
           python scripts/guardrail_engine.py --self-test
           python scripts/eval_runner.py --self-test
           python scripts/trace_audit.py --self-test
