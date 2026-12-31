@@ -19,7 +19,7 @@ Kurumsal BT altyapısı, ihale/şartname (RFP/RFQ) inceleme, 3–5 yıllık TCO/
 
 ## 2. Kanıtlı Saha Verileri: 12 GB RTX 5070 Ti Model Arena Sonuçları
 
-Tüm sonuçlar doğrudan repodaki doğrulanmış [arena-rtx5070ti-v324.json](../../examples/evals/arena-rtx5070ti-v324.json) koşusundan alınmıştır (hiçbir sayı tahmin edilmemiştir):
+Tüm sonuçlar doğrudan repodaki doğrulanmış [arena-rtx5070ti-v324.json](https://github.com/yalcinatilla-dev/atillayalcin-ai-os/blob/main/examples/evals/arena-rtx5070ti-v324.json) koşusundan alınmıştır (hiçbir sayı tahmin edilmemiştir):
 
 | Yerel Model (Ollama · 12 GB VRAM) | Geçen Test | Hız Aralığı (tok/s) | Kritik Gözlem |
 | :--- | :---: | :---: | :--- |
@@ -52,7 +52,7 @@ Model ağırlıkları kadar, modelin etrafındaki deterministik **Agent Harness*
 
 ## 4. 60 Saniyelik Sıfır-Sızıntı İhale Denetimi (Canlı Tekrarlanabilir Demo)
 
-Repodaki [examples/demo/run-demo.ps1](../../examples/demo/run-demo.ps1) çalıştırıldığında (veya `npx atillayalcin-ai-os dashboard` açıldığında) anonim bir kurumsal SIEM ihale metni üzerinde **0 bayt bulut çıkışı** ile şu zincir çalışır:
+Repodaki [examples/demo/run-demo.ps1](https://github.com/yalcinatilla-dev/atillayalcin-ai-os/blob/main/examples/demo/run-demo.ps1) çalıştırıldığında (veya `npx atillayalcin-ai-os dashboard` açıldığında) anonim bir kurumsal SIEM ihale metni üzerinde **0 bayt bulut çıkışı** ile şu zincir çalışır:
 
 1. **`shred --mask`:** `6` ticari/lock-in tuzağını (`T01-UPLIFT`, `T02-AUTORENEW`, `T03-LOCKIN`, `T04-BURST`, `T07-FX`, `T08-KVKK` — **Risk Skoru `100/100 KRİTİK`**) tespit eder ve `6` hassas KVKK/secret alanını (`TCKN` Mod-10 doğrulamalı, `IBAN`, `VKN`, `API_KEY`, `EMAIL`, özel kurum adı) yerel eşleme tablosuyla maskeler.
 2. **`mcp-audit`:** OWASP Agentic `ASI01–ASI05` ve SHA-256 tool-descriptor pin kontrolünü geçer (`100/100 PASS`).
