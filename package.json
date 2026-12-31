@@ -30,7 +30,9 @@
     "team.yaml",
     "team/",
     "!**/__pycache__/**",
-    "!**/*.pyc"
+    "!**/*.pyc",
+    "!docs/public/*.mp4",
+    "!docs/public/*.gif"
   ],
   "scripts": {
     "test": "node scripts/run_tests.mjs",
