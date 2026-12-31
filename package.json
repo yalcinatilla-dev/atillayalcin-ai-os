@@ -1,7 +1,7 @@
 {
   "name": "atillayalcin-ai-os",
-  "version": "502.0.0",
-  "description": "ATILLAYALCIN_AI_OS v502.0.0 — Sovereign Enterprise Multi-Agent OS (Runtime Drift-Guard HITL Gate, Working-Memory Context Pack, Stateless MCP 2026-07-28, OWASP ASI01-ASI05 & Rug-Pull Pinning, VRAM-Class Routing, EU AI Act + KVKK Art. 11)",
+  "version": "510.0.0",
+  "description": "ATILLAYALCIN_AI_OS v510.0.0 — Sovereign Enterprise Multi-Agent OS (DOM-F /harness-eval, External A2A v1.0 EdDSA JWS Verification, Runtime Drift-Guard HITL, Context Pack, Stateless MCP 2026-07-28, OWASP ASI01-ASI05, VRAM Profiles)",
   "type": "module",
   "bin": {
     "atillayalcin-ai-os": "bin/cli.mjs"

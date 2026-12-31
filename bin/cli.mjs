@@ -13,7 +13,7 @@ import { routeTask, loadRoutingMatrix, resolveVramProfile } from '../lib/model-r
 import { recordDecisionChain, queryContextGraph, loadGraph, supersedeDecision } from '../lib/context-graph.mjs';
 import { addPlaybookBullet, applyPlaybookFeedback, renderPlaybookPrompt, getPlaybooksStatus } from '../lib/playbook-curator.mjs';
 import { startStdioMcpServer } from '../lib/mcp-server.mjs';
-import { getA2AAgentCard, buildA2AAgentCards } from '../lib/a2a-cards.mjs';
+import { getA2AAgentCard, buildA2AAgentCards, generateA2AKeyPair, signA2ACard, verifyExternalA2ACard } from '../lib/a2a-cards.mjs';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -101,7 +101,7 @@ function install() {
   console.log('Next step (recommended for Ollama Thinking models + Cross-Model Critic):');
   console.log('  npx atillayalcin-ai-os init-ollama --pin-critic');
   console.log('');
-  console.log('Restart OpenCode Desktop / CLI to load all 10 agents and 30 slash commands (including /full-audit, /kb-search, /mcp-audit, and /drift-guard).');
+  console.log('Restart OpenCode Desktop / CLI to load all 10 agents and 31 slash commands (including /full-audit, /kb-search, /mcp-audit, /drift-guard, and /harness-eval).');
 }
 
 function initOllama() {
@@ -339,8 +339,8 @@ Usage:
   npx atillayalcin-ai-os <command> [options]
 
 Commands:
-  install               Install 10 agents, 10 skills, 30 commands, team.yaml, and team/AGENTS.md (OpenCode)
-  install-antigravity   Install Sovereign Kernel rule + 40 Agent Skills into Google Antigravity (~/.gemini/config or --workspace)
+  install               Install 10 agents, 10 skills, 31 commands, team.yaml, and team/AGENTS.md (OpenCode)
+  install-antigravity   Install Sovereign Kernel rule + 41 Agent Skills into Google Antigravity (~/.gemini/config or --workspace)
   check-antigravity     Verify ATILLAYALCIN_AI_OS Antigravity installation
   uninstall-antigravity Remove ATILLAYALCIN_AI_OS rule & aios-* skills from Antigravity (keeps user files)
   init-ollama           Safely configure Ollama Thinking limits & num_ctx in opencode.json (+ --vram 12|16|24|32, --pin-critic)
@@ -372,9 +372,10 @@ Options:
   mcp-audit           Run OWASP Agentic ASI01-ASI05 MCP & tool-descriptor hash-pin audit (scripts/mcp_security_audit.py)
   drift-guard         Run runtime Goal-Anchor & Scope-Creep Watchdog with HITL gate (scripts/drift_guard.py)
   memory-compact      Compact .team/ ADR memory or --pack bloated logs into a strict token budget (scripts/memory_compact.py)
+  harness-eval        Run DOM-F deterministic Agent Harness benchmark & scorecard (scripts/harness_eval.py)
   playbook            Manage ACE domain playbooks (status|add|feedback|render)
   mcp-serve           Start zero-dependency stateless stdio MCP server (2026-07-28 spec)
-  a2a                 Export Linux Foundation AAIF A2A Agent Cards (a2a cards [--agent <id>])
+  a2a                 Export/sign/verify A2A v1.0 Agent Cards (cards | keygen | sign | verify — JWS for external peers)
   --target <path>     Custom OpenCode config directory (default: ~/.config/opencode)
 `);
 }
@@ -875,8 +876,68 @@ function runA2ACmd() {
   const writeManifest = args.includes('--write');
   const agentId = getV325FlagValue('--agent');
 
+  if (sub === 'keygen') {
+    const outDir = path.resolve(getV325FlagValue('--out-dir') || path.join(PKG_ROOT, '.team', 'keys'));
+    fs.mkdirSync(outDir, { recursive: true });
+    const kp = generateA2AKeyPair();
+    const privPath = path.join(outDir, 'a2a-private.pem');
+    const pubPath = path.join(outDir, 'a2a-public.pem');
+    fs.writeFileSync(privPath, kp.privateKeyPem, { encoding: 'utf8', mode: 0o600 });
+    fs.writeFileSync(pubPath, kp.publicKeyPem, 'utf8');
+    const info = { algorithm: kp.algorithm, privateKeyPath: privPath, publicKeyPath: pubPath };
+    if (asJson) { console.log(JSON.stringify(info, null, 2)); return; }
+    console.log(`[OK] Generated A2A v1.0 EdDSA (Ed25519) keypair in ${outDir}`);
+    console.log(`  Private Key : ${privPath} (keep strictly local)`);
+    console.log(`  Public Key  : ${pubPath}`);
+    return;
+  }
+
+  if (sub === 'sign') {
+    const cardPath = getV325FlagValue('--card') || path.join(PKG_ROOT, 'a2a', 'agent-cards.json');
+    const keyPath = getV325FlagValue('--key');
+    if (!keyPath || !fs.existsSync(path.resolve(keyPath))) {
+      console.error('[ERROR] Kullanim: node bin/cli.mjs a2a sign --key <a2a-private.pem> [--card <card.json>] [--kid aios-v510] [--out <signed.json>]');
+      process.exit(1);
+    }
+    const cardObj = JSON.parse(fs.readFileSync(path.resolve(cardPath), 'utf8'));
+    const privPem = fs.readFileSync(path.resolve(keyPath), 'utf8');
+    const kid = getV325FlagValue('--kid') || `aios-${VERSION}`;
+    const signed = signA2ACard(cardObj, privPem, { kid });
+    const outPath = getV325FlagValue('--out');
+    if (outPath) {
+      fs.writeFileSync(path.resolve(outPath), `${JSON.stringify(signed, null, 2)}\n`, 'utf8');
+      console.log(`[OK] Signed A2A v1.0 Agent Card (alg=EdDSA, kid=${kid}) -> ${path.resolve(outPath)}`);
+    } else {
+      console.log(JSON.stringify(signed, null, 2));
+    }
+    return;
+  }
+
+  if (sub === 'verify') {
+    const cardPath = getV325FlagValue('--card');
+    const pubPath = getV325FlagValue('--pubkey');
+    if (!cardPath || !pubPath || !fs.existsSync(path.resolve(cardPath)) || !fs.existsSync(path.resolve(pubPath))) {
+      console.error('[ERROR] Kullanim: node bin/cli.mjs a2a verify --card <external-signed-card.json> --pubkey <peer-public.pem> [--kid <expected-kid>] [--json]');
+      process.exit(1);
+    }
+    const cardObj = JSON.parse(fs.readFileSync(path.resolve(cardPath), 'utf8'));
+    const pubPem = fs.readFileSync(path.resolve(pubPath), 'utf8');
+    const expectedKid = getV325FlagValue('--kid');
+    const res = verifyExternalA2ACard(cardObj, pubPem, { expectedKid: expectedKid || null, pkgRoot: PKG_ROOT });
+    if (asJson) {
+      console.log(JSON.stringify(res, null, 2));
+    } else {
+      console.log(`[A2A-VERIFY] Verdict: ${res.verdict} | valid=${res.valid} | sig=${res.signatureValid} | kid=${res.kid || '-'} | scope=${res.scope}`);
+      for (const e of res.errors) {
+        console.log(`  [FAIL] ${e.code}: ${e.detail}`);
+      }
+    }
+    if (!res.valid) process.exit(2);
+    return;
+  }
+
   if (sub !== 'cards') {
-    console.error('[ERROR] Kullanim: node bin/cli.mjs a2a cards [--agent <id>] [--json] [--write]');
+    console.error('[ERROR] Kullanim: node bin/cli.mjs a2a <cards|keygen|sign|verify> [secenekler]');
     process.exit(1);
   }
 
@@ -915,6 +976,7 @@ switch (cmd) {
   case 'mcp-audit': runPythonScript(path.join('scripts', 'mcp_security_audit.py'), args.slice(1)); break;
   case 'drift-guard': runPythonScript(path.join('scripts', 'drift_guard.py'), args.slice(1)); break;
   case 'memory-compact': runPythonScript(path.join('scripts', 'memory_compact.py'), args.slice(1)); break;
+  case 'harness-eval': runPythonScript(path.join('scripts', 'harness_eval.py'), args.slice(1)); break;
   case 'trust': runPythonScript(path.join('scripts', 'guardrail_engine.py'), args.slice(1)); break;
   case 'route': runRouteCmd(); break;
   case 'graph': await runGraphCmd(); break;

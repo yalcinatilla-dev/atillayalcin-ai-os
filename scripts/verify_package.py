@@ -51,12 +51,14 @@ def check_skills():
 def check_commands():
     cmd_dir = os.path.join(ROOT, "commands")
     files = sorted(f for f in os.listdir(cmd_dir) if f.endswith(".md"))
-    if len(files) != 30:
-        fail(f"Expected 30 commands, found {len(files)}")
+    if len(files) != 31:
+        fail(f"Expected 31 commands, found {len(files)}")
     if "mcp-audit.md" not in files:
         fail("Missing required OWASP security command: commands/mcp-audit.md")
     if "drift-guard.md" not in files:
         fail("Missing required runtime drift command: commands/drift-guard.md")
+    if "harness-eval.md" not in files:
+        fail("Missing required DOM-F harness command: commands/harness-eval.md")
     if "eval-builder.md" not in files:
         fail("Missing required flagship command: commands/eval-builder.md")
     if "model-arena.md" not in files:
@@ -90,6 +92,7 @@ def check_core_files():
         "adr/ADR-0001-v400-deterministic-runtime.md",
         "adr/ADR-0002-v500-v501-enterprise-hardening.md",
         "adr/ADR-0003-v502-drift-guard-and-context-pack.md",
+        "adr/ADR-0004-v510-harness-eval-and-external-a2a-jws.md",
         "team.yaml",
         "team/AGENTS.md",
         "package.json",
@@ -110,6 +113,7 @@ def check_core_files():
         "scripts/posttool_injection_guard.py",
         "scripts/mcp_security_audit.py",
         "scripts/drift_guard.py",
+        "scripts/harness_eval.py",
         "examples/sandbox/Dockerfile.sandbox",
         "examples/sandbox/run-sandbox.ps1",
         "examples/sandbox/run-sandbox.sh",
@@ -117,6 +121,7 @@ def check_core_files():
         "examples/evals/README.md",
         "examples/evals/starter-enterprise-eval.jsonl",
         "examples/evals/v500-behavioral-eval.jsonl",
+        "examples/evals/v510-harness-eval.jsonl",
         "lib/a2a-cards.mjs",
         "lib/antigravity-bridge.mjs",
         "lib/context-graph.mjs",
@@ -135,6 +140,7 @@ def check_core_files():
         "tests/v500-enterprise.test.mjs",
         "tests/v501-hardening.test.mjs",
         "tests/v502-drift-and-pack.test.mjs",
+        "tests/v510-harness-and-a2a-jws.test.mjs",
         "examples/opencode.mcp.json",
         "examples/automations.yaml",
         "examples/field-test-prompts.md",
@@ -190,6 +196,7 @@ def check_pii_guardrails():
         "scripts/mcp_security_audit.py",
         "scripts/drift_guard.py",
         "scripts/memory_compact.py",
+        "scripts/harness_eval.py",
         "scripts/guardrail_engine.py",
         "scripts/eval_runner.py",
         "scripts/trace_audit.py",

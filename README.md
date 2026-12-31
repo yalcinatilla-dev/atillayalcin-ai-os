@@ -1,13 +1,13 @@
-# ATILLAYALCIN_AI_OS v502.0.0 — Sovereign Enterprise Multi-Agent OS (EU AI Act + KVKK + OWASP ASI01–05 + AAIF)
+# ATILLAYALCIN_AI_OS v510.0.0 — Sovereign Enterprise Multi-Agent OS (EU AI Act + KVKK + OWASP ASI01–05 + AAIF)
 
 [![OpenCode 2.x](https://img.shields.io/badge/OpenCode-2.x%20Native-00d2ff?style=flat-square)](https://opencode.ai)
 [![Agents](https://img.shields.io/badge/Agents-10%20Live%20Specialists-10b981?style=flat-square)](#architecture)
-[![Commands](https://img.shields.io/badge/Slash%20Commands-30%20Core-8b5cf6?style=flat-square)](#core-slash-commands)
+[![Commands](https://img.shields.io/badge/Slash%20Commands-31%20Core-8b5cf6?style=flat-square)](#core-slash-commands)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue?style=flat-square)](LICENSE)
 
 > **88 Cognitive Circuits (S1–S88) → 8 Operational Domains (DOM-A…DOM-H) → 10 Live Agents + Code-Enforced Deterministic Runtime (OpenCode 2.x & Google Antigravity).**
 
-**ATILLAYALCIN_AI_OS v502.0.0** turns [OpenCode 2.x](https://opencode.ai) into a disciplined, local-first multi-agent engineering, procurement, strategy, and governance team. Designed by [Atilla Yalçın](https://www.atillayalcin.ai) from 30 years of enterprise IT, BoM/TCO engineering, and strategic decision-making — running **100% locally on Ollama** with zero cloud data exfiltration, or with any OpenCode-compatible provider.
+**ATILLAYALCIN_AI_OS v510.0.0** turns [OpenCode 2.x](https://opencode.ai) into a disciplined, local-first multi-agent engineering, procurement, strategy, and governance team. Designed by [Atilla Yalçın](https://www.atillayalcin.ai) from 30 years of enterprise IT, BoM/TCO engineering, and strategic decision-making — running **100% locally on Ollama** with zero cloud data exfiltration, or with any OpenCode-compatible provider.
 
 ---
 
@@ -40,7 +40,7 @@
 | `dom-c-ops` | Operations, PRD, risk & delivery governance | `DOM-C` | `/prd`, `/risk`, `/adr-log` |
 | `dom-d-sales-rfp` | Enterprise RFQ/RFP shredding, MEDDPICC & BATNA | `DOM-D` | `/rfp-shred`, `/meddpicc`, `/batna-matrix` |
 | `dom-e-infra-sec` | Infrastructure architecture, threat modeling & Zero-Trust | `DOM-E` | `/arch-review`, `/threat-model`, `/zero-trust`, `/mcp-audit`, `/drift-guard` |
-| `dom-f-ai-eng` | Prompt evaluation, RAG auditing & agent engineering | `DOM-F` | `/prompt-eval`, `/rag-audit` |
+| `dom-f-ai-eng` | Prompt evaluation, RAG auditing, harness eval & agent engineering | `DOM-F` | `/prompt-eval`, `/rag-audit`, `/harness-eval` |
 | `dom-g-exec-fin` | C-Level board narratives, GTM & executive decks | `DOM-G` | `/board-deck`, `/exec-deck`, `/gtm-play` |
 | `dom-h-clarity` | Executive clarity, synthesis & anti-jargon distillation | `DOM-H` | `/memory-compact` |
 
@@ -62,6 +62,7 @@ npx atillayalcin-ai-os route --local-ttc --vram 12 --domain DOM-E "mimari derin-
 npx atillayalcin-ai-os mcp-audit --self-test
 npx atillayalcin-ai-os drift-guard --self-test
 npx atillayalcin-ai-os memory-compact --self-test
+npx atillayalcin-ai-os harness-eval --self-test
 npx atillayalcin-ai-os guard-output --self-test
 npx atillayalcin-ai-os eval --self-test
 npx atillayalcin-ai-os trace-audit --self-test
@@ -141,11 +142,11 @@ npx atillayalcin-ai-os mask sozlesme.txt --custom "Proje Atlas"
 npx atillayalcin-ai-os unmask ai-cevabi.txt --map sozlesme.txt.kvkk-map.json
 ```
 
-## Core Slash Commands (30 Included)
+## Core Slash Commands (31 Included)
 
 - **Strategy & Procurement:** `/bom`, `/tco`, `/rfp-shred`, `/meddpicc`, `/batna-matrix`, `/tradeoff`
 - **Architecture & Security:** `/arch-review`, `/threat-model`, `/zero-trust`, `/audit`, `/red-team`, `/mcp-audit`, `/drift-guard`
-- **AI Engineering & Product:** `/prompt-eval`, `/rag-audit`, `/prd`, `/risk`, `/devil`
+- **AI Engineering & Product:** `/prompt-eval`, `/rag-audit`, `/harness-eval`, `/prd`, `/risk`, `/devil`
 - **Executive & Memory:** `/board-deck`, `/exec-deck`, `/gtm-play`, `/adr-log`, `/memory-compact`
 
 Append `--full`, `--compact`, or `--raw` to any command to control output density.
@@ -169,6 +170,12 @@ node --check bin/cli.mjs
 - **GitHub:** [@yalcinatilla-dev](https://github.com/yalcinatilla-dev)
 - **Product Hunt:** [@yalcinatilla_dev](https://www.producthunt.com/@yalcinatilla_dev)
 - **License:** [MIT](LICENSE)
+
+## What's New in v510.0.0 (DOM-F First-Class Agent Harness Eval & External A2A v1.0 JWS Verification)
+
+- **DOM-F Deterministic Agent Harness Benchmark (`scripts/harness_eval.py`, `/harness-eval`, `examples/evals/v510-harness-eval.jsonl`):** Promotes the Agent Harness to a first-class measurable layer owned by `DOM-F` (`dom-f-ai-eng`), benchmarking 5 axes (`context_distillation`, `security_action_filter`, `drift_containment`, `reward_hack_defense`, `routing_vram_guard`) with `--baseline` regression diffing and `--emit-playbook-deltas` ACE Playbook feedback.
+- **External A2A v1.0 EdDSA JWS Signing & Verification (`lib/a2a-cards.mjs`, `cli a2a keygen|sign|verify`):** Adds zero-dependency `node:crypto` Ed25519 JWS signing/verification and `supportedInterfaces` egress safety checks strictly for **external 3rd-party A2A peer federation** (`internalDomBypass: true` keeps local `DOM-A..DOM-H` calls zero-overhead).
+- **13-Tool Enterprise MCP Server (`lib/mcp-server.mjs`):** Adds `aios_harness_eval` and `aios_a2a_verify` alongside all 11 prior stateless `2026-07-28` MCP tools.
 
 ## What's New in v502.0.0 (Runtime Drift-Guard HITL Gate & Working-Memory Context Pack)
 

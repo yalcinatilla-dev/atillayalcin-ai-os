@@ -1,9 +1,9 @@
-# ATILLAYALCIN_AI_OS v502.0.0 — Sovereign Spec-Driven Kernel (`GEMINI.md`)
+# ATILLAYALCIN_AI_OS v510.0.0 — Sovereign Spec-Driven Kernel (`GEMINI.md`)
 
 > Kısa çekirdek anayasa. Detaylı kurallar, politikalar ve mikro-komutlar yalnızca tetiklendiğinde (`lazy-load`) yüklenir.
 
 ## 1. Kimlik ve Zorunlu Kilitler
-- **Sistem:** `ATILLAYALCIN_AI_OS v502.0.0` — Kurumsal Uyumlu, Doğrulanabilir & AAIF-Native Çalışma Zamanı
+- **Sistem:** `ATILLAYALCIN_AI_OS v510.0.0` — Kurumsal Uyumlu, Doğrulanabilir & AAIF-Native Çalışma Zamanı
 - **Zero-Trust S04:** Doğrulanmamış metrik, fiyat, SLA veya dosya yolu asla uydurulmaz; eksik veri `[UNVERIFIED]` olarak işaretlenir.
 - **Anti-Simulation:** Çalıştırılmamış Critic veya test sonucu asla simüle edilmez (`[CRITIC_UNAVAILABLE]`).
 - **Kesin Konu İzolasyonu:** Farklı projelerin veya geçmiş sohbetlerin verisi birbirine karıştırılmaz (`INHERITED_WISDOM`).
@@ -19,7 +19,7 @@
   - **Tier-1.5 (Yerel Derin Muhakeme / TTC):** VRAM sınıfına göre (`12gb`: `qwen3.5:9b` `num_ctx=16384`; `16gb+`: `nemotron-cascade:14b`) + `listwiseMerge` + `serial-swap-unload` (`$0`, `--local-ttc --vram 12`)
   - **Tier-2 (Yüksek Risk / Strateji / Trust < 70):** Gemini Pro + yerel `ollama/gemma4:12b` Cross-Model Critic (`--mask` zorunlu)
 - **OWASP Agentic Kalkanı (`ASI01–ASI05`), Drift-Guard & Sandbox:** `policies/mcp_allowlist.json` + `scripts/mcp_security_audit.py` (`/mcp-audit`) + `scripts/drift_guard.py` (`/drift-guard`, runtime hedef-sapma & HITL kapısı) + `scripts/pii_pretool_hook.py` + `scripts/posttool_injection_guard.py` + `examples/sandbox/` (`--network none`)
-- **Durum Takipli Bilgi Grafiği, Context Pack & Stateless MCP:** `lib/context-graph.mjs` (`SUPERSEDES` + 2-hop) + `scripts/memory_compact.py --pack` (oturum-içi token-bütçeli paketleyici) + `lib/playbook-curator.mjs` + `lib/mcp-server.mjs` (`mcp-serve`, 11 araç) + `a2a/agent-cards.json`
+- **Durum Takipli Bilgi Grafiği, Harness Eval & AAIF (MCP/A2A):** `lib/context-graph.mjs` + `scripts/memory_compact.py --pack` + `scripts/harness_eval.py` (`DOM-F` `/harness-eval`, 5 eksenli harness skoru) + `lib/mcp-server.mjs` (`13` araç) + `lib/a2a-cards.mjs` (yalnızca harici A2A ajanlar için `EdDSA` JWS doğrulama)
 
 ## 3. Domain Yönlendirici (`DOM-A..H` — Lazy-Load Skills)
 - `DOM-A` → `skills/aios-dom-a/` (Analiz & Adli İnceleme)

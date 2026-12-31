@@ -29,7 +29,7 @@ test('CLI install (--copy), check, doctor (--offline), and uninstall lifecycle',
     assert.ok(fs.existsSync(path.join(tmpDir, 'team.yaml')));
 
     const checkOut = execFileSync(process.execPath, [CLI, 'check', '--target', tmpDir], { encoding: 'utf8' });
-    assert.match(checkOut, /Verified all 52 managed items/);
+    assert.match(checkOut, /Verified all 53 managed items/);
 
     const doctorOut = execFileSync(process.execPath, [CLI, 'doctor', '--offline', '--target', tmpDir], { encoding: 'utf8' });
     assert.ok(doctorOut.includes(`ATILLAYALCIN_AI_OS v${PKG_VERSION} Diagnostics`), doctorOut);
@@ -38,7 +38,7 @@ test('CLI install (--copy), check, doctor (--offline), and uninstall lifecycle',
     assert.match(doctorOut, /Ollama\s+: skipped \(--offline\)/);
 
     const uninstallOut = execFileSync(process.execPath, [CLI, 'uninstall', '--target', tmpDir], { encoding: 'utf8' });
-    assert.match(uninstallOut, /Removed 52 ATILLAYALCIN_AI_OS items/);
+    assert.match(uninstallOut, /Removed 53 ATILLAYALCIN_AI_OS items/);
     assert.ok(!fs.existsSync(path.join(tmpDir, 'agents', 'orchestrator.md')));
   } finally {
     fs.rmSync(tmpDir, { recursive: true, force: true });

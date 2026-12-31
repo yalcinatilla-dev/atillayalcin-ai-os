@@ -2,6 +2,14 @@
 
 All notable changes to **ATILLAYALCIN_AI_OS** are documented in this file.
 
+## [510.0.0] - 2026-12-31 — DOM-F Agent Harness Eval & External A2A v1.0 EdDSA JWS Verification
+
+### Added
+- **DOM-F Deterministic Agent Harness Evaluator (`scripts/harness_eval.py`, `commands/harness-eval.md`, `examples/evals/v510-harness-eval.jsonl`, `cli harness-eval`):** Evaluates the full deterministic harness across 5 axes (`context_distillation`, `security_action_filter`, `drift_containment`, `reward_hack_defense`, `routing_vram_guard`), supports `--baseline` regression detection, and emits actionable `DOM-F` ACE Playbook deltas (`--emit-playbook-deltas`).
+- **External A2A v1.0 EdDSA JWS Verification (`lib/a2a-cards.mjs`, `cli a2a keygen|sign|verify`):** Zero-dependency `node:crypto` Ed25519 JWS signing & verification plus `supportedInterfaces` egress domain validation strictly for **external 3rd-party A2A peers** (`internalDomBypass: true` preserves zero-latency intra-session `DOM-A..DOM-H` delegation).
+- **13-Tool Stateless MCP Server (`lib/mcp-server.mjs`):** Exposes `aios_harness_eval` and `aios_a2a_verify` on `mcp-serve` (`2026-07-28`).
+- **Sealed Governance ADR (`adr/ADR-0004-v510-harness-eval-and-external-a2a-jws.md`):** Seals `DOM-F` ownership for harness engineering and external-only scoping for A2A JWS verification.
+
 ## [502.0.0] - 2026-12-31 — Runtime Drift-Guard HITL Gate & Working-Memory Context Pack
 
 ### Added

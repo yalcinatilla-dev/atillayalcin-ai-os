@@ -1,4 +1,4 @@
-# AGENTS.md — ATILLAYALCIN_AI_OS v502.0.0 (Linux Foundation AAIF Standard)
+# AGENTS.md — ATILLAYALCIN_AI_OS v510.0.0 (Linux Foundation AAIF Standard)
 
 > Repository-level operational contract for all AI coding and reasoning agents (OpenCode, Google Antigravity, Claude Code, Goose, Cursor, and A2A peers).
 
@@ -18,6 +18,7 @@
   - `scripts/mcp_security_audit.py` — OWASP Agentic `ASI01–ASI05`, Shadow MCP, and SHA-256 tool-descriptor rug-pull auditor (`npx atillayalcin-ai-os mcp-audit`).
   - `scripts/drift_guard.py` — Runtime Goal-Anchor, Scope-Creep & Step-Budget Watchdog with HITL approval gate (`npx atillayalcin-ai-os drift-guard`).
   - `scripts/memory_compact.py --pack` — Working-Memory `keep / summarize / drop` token-budgeted context packer (`npx atillayalcin-ai-os memory-compact --pack`).
+  - `scripts/harness_eval.py` — `DOM-F` (`dom-f-ai-eng`) deterministic 5-axis Agent Harness benchmark & regression scorecard (`npx atillayalcin-ai-os harness-eval`).
   - `examples/sandbox/` — Zero-Trust Docker sandbox (`--network none`, `--read-only`, `--cap-drop=ALL`, optional local Ollama bridge).
   - `examples/evals/v500-behavioral-eval.jsonl` — 4-track behavioral suite (`state_supersession`, `injection_resistance`, `context_rot`, `collaboration_tco`).
 
@@ -29,8 +30,8 @@
 5. **Language Lock:** Respond in the exact language of the user prompt (Turkish prompt -> 100% clean Turkish prose; keep code, CLI, and schema identifiers in English).
 
 ## 3. Interoperability Endpoints
-- **MCP Server (stdio, `2026-07-28`):** `node bin/cli.mjs mcp-serve`
-- **A2A Agent Cards:** `node bin/cli.mjs a2a cards --json` (manifest: `a2a/agent-cards.json`)
+- **MCP Server (stdio, `2026-07-28`, 13 tools):** `node bin/cli.mjs mcp-serve`
+- **A2A v1.0 Agent Cards & External EdDSA JWS Verification:** `node bin/cli.mjs a2a <cards|keygen|sign|verify>` (external peers only; internal local `DOM-A..H` calls bypass JWS)
 
 ## 4. Mandatory Verification Before Merging
 ```bash

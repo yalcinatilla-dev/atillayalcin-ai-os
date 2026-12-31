@@ -18,6 +18,7 @@
 | `/exec-deck` | `@dom-d-sales-rfp` | [DOM-D] C-Level karar vericiler için değer ve ROI odaklı sunum yapısı kur. |
 | `/full-audit` | `@orchestrator` | [MACRO] Run end-to-end IntentGate -> Inherited Wisdom -> Adaptive Dom-B/E Analysis (--serial local / --parallel cloud) -> Cross-Model Critic -> /adr-log chain in one command. |
 | `/gtm-play` | `@dom-g-exec-fin` | [DOM-G] Hedef segment, konumlandırma, kanal ve 90 günlük pazara giriş planı oluştur. |
+| `/harness-eval` | `@dom-f-ai-eng` | [DOM-F] Agent Harness katmanını (context pack, güvenlik filtresi, drift-guard, reward-hack kilidi, VRAM yönlendirme) deterministik benchmark ile ölç ve iyileştir. |
 | `/kb-search` | `@orchestrator` | [DOM-A/H] Yerel Google Drive Gemini Bilgi Havuzunda (00 - Gemini Tum Sohbetler Indeksi + Sohbet_Arsivi) KVKK-guvenli arama ve gecmis baglam cekme. |
 | `/mcp-audit` | `@dom-e-infra-sec` | [DOM-E] OWASP Agentic ASI01-ASI05, Shadow MCP, SHA-256 tool-descriptor rug-pull pinning ve çapraz-ajan güven sınırı denetimi. |
 | `/meddpicc` | `@dom-d-sales-rfp` | [DOM-D] Satış fırsatını MEDDPICC kriterlerine göre puanla ve eksikleri belirle. |
