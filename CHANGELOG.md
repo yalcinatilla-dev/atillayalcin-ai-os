@@ -2,6 +2,14 @@
 
 All notable changes to **ATILLAYALCIN_AI_OS** are documented in this file.
 
+## [520.0.0] - 2026-12-31 — Zero-Dependency Local Governance Control Tower UI (`aios dashboard`)
+
+### Added
+- **Local Governance Control Tower (`lib/dashboard-server.mjs`, `npx atillayalcin-ai-os dashboard`):** Zero-dependency `node:http` visual dashboard bound strictly to `127.0.0.1` with strict CSP, zero external CDN requests, and live interactive endpoints (`/api/overview`, `/api/harness-eval`, `/api/shred`, `/api/mask`, `/api/route`, `/api/guard-output`, `/api/context-pack`).
+- **1-Click MCP Server Config Snippets:** Added ready-to-copy pinned `atillayalcin-ai-os@520.0.0 mcp-serve` configuration for Claude Desktop, Cursor, OpenCode, and Google Antigravity in `README.md` and the dashboard's MCP/A2A Hub tab.
+- **Cross-Version Test Runner (`scripts/run_tests.mjs`):** Guarantees identical `npm test` execution across Windows/macOS/Linux and Node.js 18/20/22/24/26.
+- **Sealed Governance ADR (`adr/ADR-0005-v520-governance-dashboard.md`):** Documents localhost-only security boundaries and zero-CDN architecture of the Governance Control Tower.
+
 ## [510.0.0] - 2026-12-31 — DOM-F Agent Harness Eval & External A2A v1.0 EdDSA JWS Verification
 
 ### Added

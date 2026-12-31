@@ -1,4 +1,4 @@
-name: CI — Verify ATILLAYALCIN_AI_OS v510.0.0
+name: CI — Verify ATILLAYALCIN_AI_OS v520.0.0
 
 on:
   push:

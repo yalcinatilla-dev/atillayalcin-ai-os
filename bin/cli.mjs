@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 import fs from 'node:fs';
 import path from 'node:path';
-import { spawnSync } from 'node:child_process';
+import { spawn, spawnSync } from 'node:child_process';
 import os from 'node:os';
 import { fileURLToPath } from 'node:url';
 
@@ -14,6 +14,7 @@ import { recordDecisionChain, queryContextGraph, loadGraph, supersedeDecision } 
 import { addPlaybookBullet, applyPlaybookFeedback, renderPlaybookPrompt, getPlaybooksStatus } from '../lib/playbook-curator.mjs';
 import { startStdioMcpServer } from '../lib/mcp-server.mjs';
 import { getA2AAgentCard, buildA2AAgentCards, generateA2AKeyPair, signA2ACard, verifyExternalA2ACard } from '../lib/a2a-cards.mjs';
+import { startDashboardServer } from '../lib/dashboard-server.mjs';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -373,6 +374,7 @@ Options:
   drift-guard         Run runtime Goal-Anchor & Scope-Creep Watchdog with HITL gate (scripts/drift_guard.py)
   memory-compact      Compact .team/ ADR memory or --pack bloated logs into a strict token budget (scripts/memory_compact.py)
   harness-eval        Run DOM-F deterministic Agent Harness benchmark & scorecard (scripts/harness_eval.py)
+  dashboard           Launch zero-dependency local Governance Control Tower UI on 127.0.0.1 (--port 4510, --no-open)
   playbook            Manage ACE domain playbooks (status|add|feedback|render)
   mcp-serve           Start zero-dependency stateless stdio MCP server (2026-07-28 spec)
   a2a                 Export/sign/verify A2A v1.0 Agent Cards (cards | keygen | sign | verify — JWS for external peers)
@@ -977,6 +979,28 @@ switch (cmd) {
   case 'drift-guard': runPythonScript(path.join('scripts', 'drift_guard.py'), args.slice(1)); break;
   case 'memory-compact': runPythonScript(path.join('scripts', 'memory_compact.py'), args.slice(1)); break;
   case 'harness-eval': runPythonScript(path.join('scripts', 'harness_eval.py'), args.slice(1)); break;
+  case 'dashboard': {
+    const portArg = getV325FlagValue('--port');
+    const port = portArg !== null ? Number.parseInt(portArg, 10) : 4510;
+    const noOpen = args.includes('--no-open');
+    const { url } = await startDashboardServer({ pkgRoot: PKG_ROOT, port: Number.isFinite(port) ? port : 4510 });
+    console.log(`[OK] ATILLAYALCIN_AI_OS v${VERSION} Governance Control Tower running at ${url}`);
+    console.log('     Zero-Exfiltration Mode: bound strictly to 127.0.0.1 (0 external CDN calls). Press Ctrl+C to stop.');
+    if (!noOpen) {
+      try {
+        if (process.platform === 'win32') {
+          spawn('cmd', ['/c', 'start', '', url], { detached: true, stdio: 'ignore' }).unref();
+        } else if (process.platform === 'darwin') {
+          spawn('open', [url], { detached: true, stdio: 'ignore' }).unref();
+        } else {
+          spawn('xdg-open', [url], { detached: true, stdio: 'ignore' }).unref();
+        }
+      } catch {
+        // Headless fallback: user can open URL manually
+      }
+    }
+    break;
+  }
   case 'trust': runPythonScript(path.join('scripts', 'guardrail_engine.py'), args.slice(1)); break;
   case 'route': runRouteCmd(); break;
   case 'graph': await runGraphCmd(); break;

@@ -1,7 +1,7 @@
 {
   "name": "atillayalcin-ai-os",
-  "version": "510.0.0",
-  "description": "ATILLAYALCIN_AI_OS v510.0.0 — Sovereign Enterprise Multi-Agent OS (DOM-F /harness-eval, External A2A v1.0 EdDSA JWS Verification, Runtime Drift-Guard HITL, Context Pack, Stateless MCP 2026-07-28, OWASP ASI01-ASI05, VRAM Profiles)",
+  "version": "520.0.0",
+  "description": "ATILLAYALCIN_AI_OS v520.0.0 — Sovereign Enterprise Multi-Agent OS (Local Governance Control Tower Dashboard, DOM-F /harness-eval, External A2A v1.0 EdDSA JWS, Drift-Guard HITL, Context Pack, Stateless MCP 2026-07-28, OWASP ASI01-05, VRAM Profiles)",
   "type": "module",
   "bin": {
     "atillayalcin-ai-os": "bin/cli.mjs"

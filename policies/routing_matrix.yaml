@@ -1,6 +1,6 @@
-# ATILLAYALCIN_AI_OS v510.0.0 — Dynamic Model, TCO, VRAM-Class & Local TTC Routing Matrix (Single Source of Truth)
+# ATILLAYALCIN_AI_OS v520.0.0 — Dynamic Model, TCO, VRAM-Class & Local TTC Routing Matrix (Single Source of Truth)
 # Loaded directly at runtime by lib/model-router.mjs (zero external dependencies).
-version: "510.0.0"
+version: "520.0.0"
 trust_escalation_threshold: 70
 local_vram_gb: 16
 

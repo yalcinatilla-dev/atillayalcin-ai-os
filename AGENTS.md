@@ -1,4 +1,4 @@
-# AGENTS.md — ATILLAYALCIN_AI_OS v510.0.0 (Linux Foundation AAIF Standard)
+# AGENTS.md — ATILLAYALCIN_AI_OS v520.0.0 (Linux Foundation AAIF Standard)
 
 > Repository-level operational contract for all AI coding and reasoning agents (OpenCode, Google Antigravity, Claude Code, Goose, Cursor, and A2A peers).
 
@@ -30,6 +30,7 @@
 5. **Language Lock:** Respond in the exact language of the user prompt (Turkish prompt -> 100% clean Turkish prose; keep code, CLI, and schema identifiers in English).
 
 ## 3. Interoperability Endpoints
+- **Local Governance Control Tower UI (`127.0.0.1`):** `node bin/cli.mjs dashboard [--port 4510] [--no-open]` (`lib/dashboard-server.mjs`, zero CDN, live interactive OWASP/Harness/Shredder/KVKK/Router labs)
 - **MCP Server (stdio, `2026-07-28`, 13 tools):** `node bin/cli.mjs mcp-serve`
 - **A2A v1.0 Agent Cards & External EdDSA JWS Verification:** `node bin/cli.mjs a2a <cards|keygen|sign|verify>` (external peers only; internal local `DOM-A..H` calls bypass JWS)
 

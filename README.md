@@ -1,13 +1,13 @@
-# ATILLAYALCIN_AI_OS v510.0.0 — Sovereign Enterprise Multi-Agent OS (EU AI Act + KVKK + OWASP ASI01–05 + AAIF)
+# ATILLAYALCIN_AI_OS v520.0.0 — Sovereign Enterprise Multi-Agent OS (EU AI Act + KVKK + OWASP ASI01–05 + AAIF)
 
 [![OpenCode 2.x](https://img.shields.io/badge/OpenCode-2.x%20Native-00d2ff?style=flat-square)](https://opencode.ai)
 [![Agents](https://img.shields.io/badge/Agents-10%20Live%20Specialists-10b981?style=flat-square)](#architecture)
 [![Commands](https://img.shields.io/badge/Slash%20Commands-31%20Core-8b5cf6?style=flat-square)](#core-slash-commands)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue?style=flat-square)](LICENSE)
 
-> **88 Cognitive Circuits (S1–S88) → 8 Operational Domains (DOM-A…DOM-H) → 10 Live Agents + Code-Enforced Deterministic Runtime (OpenCode 2.x & Google Antigravity).**
+> **88 Cognitive Circuits (S1–S88) → 8 Operational Domains (DOM-A…DOM-H) → 10 Live Agents + Code-Enforced Deterministic Runtime + Local Governance Control Tower UI.**
 
-**ATILLAYALCIN_AI_OS v510.0.0** turns [OpenCode 2.x](https://opencode.ai) into a disciplined, local-first multi-agent engineering, procurement, strategy, and governance team. Designed by [Atilla Yalçın](https://www.atillayalcin.ai) from 30 years of enterprise IT, BoM/TCO engineering, and strategic decision-making — running **100% locally on Ollama** with zero cloud data exfiltration, or with any OpenCode-compatible provider.
+**ATILLAYALCIN_AI_OS v520.0.0** turns [OpenCode 2.x](https://opencode.ai) into a disciplined, local-first multi-agent engineering, procurement, strategy, and governance team. Designed by [Atilla Yalçın](https://www.atillayalcin.ai) from 30 years of enterprise IT, BoM/TCO engineering, and strategic decision-making — running **100% locally on Ollama** with zero cloud data exfiltration, or with any OpenCode-compatible provider.
 
 ---
 
@@ -48,6 +48,9 @@
 ## Quick Install
 
 ```bash
+# Launch the Zero-Exfiltration Local Governance Control Tower UI (127.0.0.1:4510)
+npx atillayalcin-ai-os dashboard
+
 # Install for OpenCode 2.x
 npx atillayalcin-ai-os install
 
@@ -68,6 +71,21 @@ npx atillayalcin-ai-os eval --self-test
 npx atillayalcin-ai-os trace-audit --self-test
 npx atillayalcin-ai-os playbook status
 npx atillayalcin-ai-os a2a cards
+```
+
+## 1-Click MCP Server Setup (Claude Desktop · Cursor · OpenCode · Antigravity)
+
+Drop this into your client's MCP config to expose all **13 stateless `2026-07-28` MCP tools** locally with zero npm dependencies:
+
+```json
+{
+  "mcpServers": {
+    "aios-local": {
+      "command": "npx",
+      "args": ["-y", "atillayalcin-ai-os@520.0.0", "mcp-serve"]
+    }
+  }
+}
 ```
 
 ---
@@ -170,6 +188,13 @@ node --check bin/cli.mjs
 - **GitHub:** [@yalcinatilla-dev](https://github.com/yalcinatilla-dev)
 - **Product Hunt:** [@yalcinatilla_dev](https://www.producthunt.com/@yalcinatilla_dev)
 - **License:** [MIT](LICENSE)
+
+## What's New in v520.0.0 (Zero-Dependency Local Governance Control Tower UI)
+
+- **1-Command Local Governance Dashboard (`npx atillayalcin-ai-os dashboard`, `lib/dashboard-server.mjs`):** Strictly `127.0.0.1`-bound local web UI with **0 external CDN calls**, **0 npm dependencies**, and live interactive labs powered by the real deterministic runtime:
+  - **Control Tower:** Live OWASP `ASI01–ASI05` posture matrix, SHA-256 hash-chained telemetry verification, live `DOM-F` `/harness-eval` radial gauge (`100/100`), Domain Trust & Decay bars, and `12/16/24/32 GB` VRAM profiles.
+  - **RFP Shredder & KVKK Masker Lab:** 1-click SIEM RFP demo, local T01–T08 commercial trap detection, SHA-256 ADR seal, and Mod-10 TCKN/IBAN/Secret masking (`0` cloud bytes).
+  - **VRAM & TCO Router Lab, OWASP Injection Shield Lab, Context Pack Distiller & 1-Click MCP Config Hub.**
 
 ## What's New in v510.0.0 (DOM-F First-Class Agent Harness Eval & External A2A v1.0 JWS Verification)
 
